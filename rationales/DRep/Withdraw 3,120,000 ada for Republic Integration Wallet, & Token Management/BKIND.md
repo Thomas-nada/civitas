@@ -1,0 +1,30 @@
+<!-- url: https://smitblockchainops.nl/governance/vote-republic-integration-b0057124.jsonld -->
+# BKIND
+
+**Proposal:** Withdraw 3,120,000 ada for Republic Integration Wallet, & Token Management
+**Vote:** No
+**Voter ID:** `drep1ytc6867ae0xmkekvmex79r9akyy28eu8nu03jf3xu9fle6c82l4eq`
+
+---
+
+Action: treasury withdrawal b00571244ed277b36ca18a5b9bfffb87e098e803600d199ea7885cfc0d1f7f37#0, 3,120,000 ada to the reward account stake1784sdxt6jjennmstphgdu7l7c2scf5d02a6cve2dgn5s2kq5u3j9v under the current constitution's guardrails script, fa24fb305126805cf2164c161d852a0e7330cf988f1fe558cf7d4a64. I verified on chain that the action withdraws exactly this amount to that credential, that the credential is a script and not a public key, that the action was published on chain on 26 November 2026 in epoch 670, and that the anchor document hashes to the on-chain anchor, b7032015fd3b20e5e6cf48e8f6b48fbe19e409fa4cef0d18a07080a9dabb7054. I read the anchor and the full proposal it links to.
+
+What I support. A regulated route for tokenized assets is a real use case for Cardano. The funds go to the treasury contract administered by Intersect, with payment by milestone. The anchor states: "Republic has not previously received funding from the Cardano Treasury, Catalyst, or related ecosystem programs". Of the 110 other treasury withdrawals submitted on chain I could read the anchor of 109, and none of them names Republic. The three budget lines add up to the delivery subtotal of 3,030,000 ada. My No is not to the use case. It is to what the treasury pays for and what it gets in return.
+
+Delivery without use. The work adds Cardano to two products of the applicant, its wallet and its token management platform. The anchor says "each milestone has acceptance criteria shown through recorded demonstrations". The full proposal lists them: for the wallet "A recorded demonstration showing" a token held, sent and received, and for the platform a demonstration showing a "Cardano-based asset onboarded into the Token Management Platform". A demonstration shows that the software works. It does not show that an issuer or an investor uses it. The proposal names no issuer that has committed to issue on Cardano, and no target for issuers, assets or volume.
+
+The metrics. The full proposal gives four measures of success. Two describe what the applicant already has before any work: "Republic.com already operates as a registered funding portal", and the licenses that Republic and Upside hold. The third counts wallets that are created automatically: "every new Republic Wallet created for a user also provisions a corresponding Cardano wallet". A wallet that is provisioned with every signup measures signups of the platform, not use of Cardano. The fourth is that new issuers can be onboarded through the existing process. None of the four sets a target that could be missed.
+
+The acceptance criterion for native tokens. The first milestone is native token support. Its first criterion reads: "Cardano Native Token (ie, ADA) held and displayed correctly in Republic Wallet". On Cardano ada is the base currency and native tokens are the other assets. As written, a demonstration with ada alone can meet a criterion for native token support.
+
+A setup fee at the start. The budget has a line of 600,000 ada. The anchor describes it as "Team setup and labor cost" and gives its timing as "Start of the engagement". The full proposal describes it as "One-time setup fee". It is 19.8% of the delivery subtotal and it is tied to no deliverable.
+
+Three months of work, twelve months of engagement. The full proposal states: "This proposal covers a minimum 12-month engagement, with support for the Cardano blockchain and Cardano native tokens expected within the first three months". The two milestones take six to eight and eight to twelve weeks. For the months after that the proposal names "monthly issuer matching sessions" and access to a deal room. It does not say what these must produce.
+
+The rate and the return. The request converts 312,000 dollars at a reference rate of 0.10 dollars per ada. On 28 November 2026 ada traded near 0.146 dollars on Kraken, and at that rate 312,000 dollars is about 2.14 million ada. The anchor says that if the rate at disbursement exceeds the reference rate, "any resulting ADA surplus above the total USD-denominated budget valuation shall be returned to the Cardano Treasury". The full proposal has the question "Will any portion of the requested funds be returned to the Cardano Treasury?" and answers No, and on the conditions for repayment it answers "Not applicable". The two documents of one proposal contradict each other on almost a third of the amount at the current price.
+
+No return for the treasury. The applicant is a commercial platform. The proposal describes no revenue for the treasury and no share in what the platform earns from Cardano-based assets.
+
+What I note. The anchor says: "The project deliverables and code will be open-sourced in accordance with Cardano ecosystem standards". The full proposal does not mention open source. The anchor presents the fee of 90,000 ada as 3% next to a delivery subtotal of 3,030,000 ada. The full proposal explains it differently: "The administration fee is calculated as 3% of a 3,000,000 ADA base". The submission form asks for the transaction of a treasury donation of 1,000 ada as proof of wallet control and commitment. The full proposal answers: "No donation is required based on Cardano Foundation team endorsement". The anchor lists the Cardano Foundation among the six members of the oversight committee of the contract that releases the funds. An endorsement by a founding entity is not evidence of use, and I weigh it as such.
+
+The Net Change Limit. By my count on chain, the treasury withdrawals enacted from epoch 613 up to and including epoch 670 total 457,395,629 ada, which leaves 42,604,371 ada under the limit of 500,000,000 ada until epoch 713. This action fits within that. It is not a ground for my vote.
