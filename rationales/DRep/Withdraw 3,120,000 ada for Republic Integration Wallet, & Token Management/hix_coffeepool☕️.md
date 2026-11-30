@@ -1,0 +1,10 @@
+<!-- url: https://coffeepool.jp/wp-content/uploads/voting/rationale_Republic.json -->
+# hix_coffeepool☕️
+
+**Proposal:** Withdraw 3,120,000 ada for Republic Integration Wallet, & Token Management
+**Vote:** No
+**Voter ID:** `drep1ygnh2uf4wkc8ldgfxwz7rzuga3m8jtqew9xh5g3n587mg6g3ge0sj`
+
+---
+
+I am voting No on this proposal. As a DRep, I evaluate all treasury withdrawal governance actions against my published voting framework, with a focus on the healthy development and long-term sustainability of the ecosystem. Integrating Cardano into a private company's own regulated-markets product — a wallet and token-management offering operated by Republic — is Application-Layer work that primarily benefits that firm's commercial business (Tier 3/4 in my framework). Treasury funding is not appropriate here: a private firm building its own revenue-generating product should fund that integration with private capital, as any other market participant does. Public funds investing in, or subsidizing, a private venture crowds out private investment and distorts competition, regardless of the ecosystem benefits claimed. If the integration is commercially viable, the market will fund it; if it can only be funded by the treasury, the market has already given its verdict. This is not a judgment on Republic or the quality of the work, but a position on how the common treasury should be used. For these reasons I am voting No. Reference: https://coffeepool.jp/notes/drep-voting-framework-for-sustainable-ecosystem/\n\n[Japanese version follows]\n\n本提案に反対票を投じます。私はすべてのトレジャリー出金ガバナンスアクションを、公開済みの投票フレームワークに基づいて、エコシステムの健全な発展と持続可能性を重視して評価しています。私企業（Republic）が運営する規制市場向けの自社プロダクト——ウォレットおよびトークン管理——へ Cardano を統合する作業は、主としてその企業の営利事業に資するアプリケーション層の作業です（私のフレームワークでは Tier 3/4）。ここでトレジャリー資金は適切ではありません。収益を生む自社プロダクトを構築する私企業は、他の市場参加者と同様、その統合を私的資本で賄うべきです。公金が私企業の事業に投資・補助することは、主張される便益の有無に関わらず、民間投資をクラウドアウトし、競争を歪めます。統合に商業的妥当性があるなら市場が資金を出しますし、トレジャリーでしか資金が付かないなら、市場は既に判定を下しています。これは Republic や作業の質を否定するものではなく、共有財であるトレジャリーをどう使うべきかについての立場表明です。以上の理由から、私は反対票を投じます。参照: https://coffeepool.jp/notes/drep-voting-framework-for-sustainable-ecosystem-jp/
