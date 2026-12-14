@@ -73,3 +73,10 @@
 .rangeUnset::-moz-range-progress {
   background: transparent;
 }
+
+.ratCount {
+  align-self: flex-end;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}

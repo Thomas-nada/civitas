@@ -608,6 +608,11 @@
   box-sizing: border-box;
 }
 
+.ratingUnit {
+  color: var(--tessera-muted);
+  font-size: 13px;
+}
+
 .ratingLevels {
   display: flex;
   gap: 6px;

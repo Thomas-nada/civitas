@@ -115,6 +115,7 @@ const respond = {
   ratHashPlaceholder: "64 hex characters",
   ratManualHint:
     "Host the document yourself; the hash makes it tamper-evident.",
+  ratCount: "{used} / {max} characters",
   ratWriteLabel: "Rationale",
   ratWritePlaceholder: "Why you answered this way…",
   /** Wraps an inline link reading "Settings" (ratSettingsLink). */

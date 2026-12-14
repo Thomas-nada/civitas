@@ -79,6 +79,7 @@ export const BODY_CLASS_NAMES = [
   "ratingRow",
   "ratingOptLabel",
   "ratingNumberInput",
+  "ratingUnit",
   "ratingLevels",
   "ratingBtn",
   "ratingBtnOn",

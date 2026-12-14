@@ -31,6 +31,7 @@ import {
 import { fileRef, roleLabel } from "~/ui/format";
 import { SegmentedToggle } from "~/ui/components/SegmentedToggle";
 import { downloadCsv } from "~/util/download";
+import { focusSurvey } from "~/brand";
 import { t, n } from "~/i18n";
 import { responsesCsv, type CsvEntry } from "./export";
 import { QuestionResult, metaFor } from "./Question";
@@ -148,6 +149,9 @@ export const LiveResults: Component<{
 
   return (
     <>
+      <Show when={focusSurvey()}>
+        <h2 class={css.focusTitle}>{t("survey.focusTallyTitle")}</h2>
+      </Show>
       {/* counted + export */}
       <div class={css.countedRow}>
         <span class={`${kit.chip} ${kit.chipOk}`}>

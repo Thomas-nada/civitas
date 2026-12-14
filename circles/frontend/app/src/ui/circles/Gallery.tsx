@@ -211,6 +211,9 @@ export const CircleGallery: Component<{
             )}
           </For>
         </div>
+        <Show when={external().length > 0}>
+          <h2 class={css.sectionTitle}>{t("survey.circlesOthersTitle")}</h2>
+        </Show>
         <For each={external()}>
           {(group) => (
             <section class={css.source}>

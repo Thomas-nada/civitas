@@ -48,6 +48,10 @@ export const QuestionList: Component<{
   prompts: HTMLElement[];
   onChange: (index: number, value: DraftValue) => void;
   onSkip: (index: number, skipped: boolean) => void;
+  /** Whether the questions offer Skip; they do unless false. */
+  skippable?: boolean;
+  /** What a number typed into question `index`'s grid counts. */
+  unit?: (index: number) => string | undefined;
   onSeen: (index: number) => void;
   /** Takes focus past the last question, as a skip or Enter there moves on. */
   pastLast: () => void;
@@ -80,6 +84,8 @@ export const QuestionList: Component<{
               draft={props.drafts[i()]}
               onChange={(v) => props.onChange(i(), v)}
               onSkip={(sk) => props.onSkip(i(), sk)}
+              skippable={props.skippable}
+              unit={props.unit?.(i())}
               onNext={() => next(i())}
               onPrev={() => prev(i())}
               promptRef={(el) => (props.prompts[i()] = el)}
