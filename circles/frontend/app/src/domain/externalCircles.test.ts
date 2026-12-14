@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { parseCardanoCircles, parseDrepCircles } from "./externalCircles";
+import {
+  drepForumPages,
+  parseCardanoCircles,
+  parseDrepCircles,
+  parseDrepForumCircle,
+} from "./externalCircles";
 
 describe("parseDrepCircles", () => {
   const file = {
@@ -92,5 +97,55 @@ describe("parseCardanoCircles", () => {
 
   it("refuses a page without the data script", () => {
     expect(() => parseCardanoCircles("<html></html>")).toThrow();
+  });
+});
+
+describe("drep.forum", () => {
+  it("lists the circle pages the index links to, once each", () => {
+    const index = `<a href="/budget-circles/draw">Draw</a>
+      <li><a href="/budget-circles/a-b">A</a></li>
+      <li><a href="/budget-circles/c">C</a> <a href="/budget-circles/c">again</a></li>`;
+    expect(drepForumPages(index)).toEqual([
+      "https://drep.forum/budget-circles/a-b",
+      "https://drep.forum/budget-circles/c",
+    ]);
+  });
+
+  const page = (post: string): string =>
+    `<main><h1>Dan&#39;s pool: 2027 budget circle</h1>
+      <p>Total: 1.2B ada.${post}</p>
+      <ul><li>Adoption &amp; Ecosystem Growth: 96.25M (proposal 252M)</li>
+      <li>Applied Research: 0 (proposal 15M)</li>
+      <li>Core: 1.1B (proposal 150M)</li></ul>
+      <p><a href="/drep/drep1x">profile</a></p></main>`;
+
+  it("reads a circle page's author, total, amounts and post", () => {
+    const post = ` Copied from <a href="https://x.com/d/status/3">the post</a>`;
+    expect(parseDrepForumCircle(page(post), "https://drep.forum/x")).toEqual({
+      author: "Dan's pool",
+      postUrl: "https://x.com/d/status/3",
+      total: 1200,
+      slices: [
+        {
+          domain: "Adoption & Ecosystem Growth",
+          label: "Adoption & Ecosystem Growth",
+          value: 96.25,
+        },
+        { domain: "Applied Research", label: "Applied Research", value: 0 },
+        { domain: "Core", label: "Core", value: 1100 },
+      ],
+    });
+  });
+
+  it("points at the circle's own page when it names no post", () => {
+    expect(
+      parseDrepForumCircle(page(""), "https://drep.forum/x")?.postUrl,
+    ).toBe("https://drep.forum/x");
+  });
+
+  it("is null for a page that is not a circle's", () => {
+    expect(
+      parseDrepForumCircle("<main><h1>Page not found</h1></main>", "u"),
+    ).toBeNull();
   });
 });

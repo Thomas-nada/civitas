@@ -3,7 +3,7 @@
  * parser takes what its site publishes and trusts none of it: a figure that
  * does not fit is left out, a file that does not fit throws. An author who
  * posted no figures is still a record, with no slices and no total. Imports nothing,
- * so the dev server can parse outside the app bundle.
+ * so a server can parse outside the app bundle.
  */
 
 export interface ExternalSlice {
@@ -116,4 +116,78 @@ export function parseCardanoCircles(html: string): ExternalCircle[] {
       },
     ];
   });
+}
+
+const ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+};
+
+/** The text of an HTML fragment: tags dropped, entities read. */
+const plain = (html: string): string =>
+  html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (whole, dec, hex, name) =>
+      dec
+        ? String.fromCodePoint(Number(dec))
+        : hex
+          ? String.fromCodePoint(parseInt(hex, 16))
+          : (ENTITIES[name as string] ?? whole),
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** A figure as drep.forum writes it, in millions of ada: `96.25M`, `1.2B`, `0`. */
+function forumAmount(written: string): number | null {
+  const m = /^([\d.]+)\s*([MB])?$/.exec(written.trim());
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (!Number.isFinite(n) || (n !== 0 && !m[2])) return null;
+  return m[2] === "B" ? n * 1000 : n;
+}
+
+const FORUM = "https://drep.forum";
+
+/** The circle pages the index page of drep.forum's budget circles links to. */
+export function drepForumPages(html: string): string[] {
+  const slugs = [...html.matchAll(/href="\/budget-circles\/([a-z0-9-]+)"/g)]
+    .map((m) => m[1]!)
+    .filter((slug) => slug !== "draw");
+  return [...new Set(slugs)].map((slug) => `${FORUM}/budget-circles/${slug}`);
+}
+
+/**
+ * One circle's page on drep.forum, as the site renders it for readers without
+ * scripts: the author in the heading, a `Total:` line, and a list of
+ * `Category: amount (proposal …)`. Null when the page is not a circle's.
+ */
+export function parseDrepForumCircle(
+  html: string,
+  pageUrl: string,
+): ExternalCircle | null {
+  const main = /<main>([\s\S]*?)<\/main>/.exec(html)?.[1];
+  const heading = main && /<h1>([\s\S]*?)<\/h1>/.exec(main)?.[1];
+  const author =
+    heading && /^(.+): 2027 budget circle$/.exec(plain(heading))?.[1];
+  if (!main || !author) return null;
+  const total = /Total:\s*([\d.]+\s*[MB]?)\s+ada/.exec(plain(main))?.[1];
+  const slices = [...main.matchAll(/<li>([\s\S]*?)<\/li>/g)].flatMap(
+    (m): ExternalSlice[] => {
+      const row = /^(.+): ([\d.]+\s*[MB]?) \(proposal /.exec(plain(m[1]!));
+      const value = row && forumAmount(row[2]!);
+      return row && value !== null && value !== undefined
+        ? [{ domain: row[1]!, label: row[1]!, value }]
+        : [];
+    },
+  );
+  return {
+    author,
+    postUrl:
+      /href="(https:\/\/(?:x|twitter)\.com\/[^"]+)"/.exec(main)?.[1] ?? pageUrl,
+    total: total ? forumAmount(total) : null,
+    slices,
+  };
 }
