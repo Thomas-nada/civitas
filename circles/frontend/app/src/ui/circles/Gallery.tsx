@@ -8,6 +8,7 @@ import {
   Show,
   createMemo,
   createResource,
+  onCleanup,
   type Component,
 } from "solid-js";
 import { A } from "@solidjs/router";
@@ -33,6 +34,9 @@ import { ShareButton } from "./ShareButton";
 
 /** The smallest circle keeps this fraction of the largest one's radius. */
 const MIN_SCALE = 0.3;
+
+/** The server re-reads the other sites every ten minutes; half that keeps an open page close behind. */
+const EXTERNAL_REFRESH_MS = 5 * 60_000;
 
 /** Served by the app's own server; absent where no server answers it. */
 export async function fetchExternal(): Promise<ExternalSource[]> {
@@ -63,7 +67,19 @@ export const CircleGallery: Component<{
       return circle ? [{ rec, circle }] : [];
     });
   });
-  const [fetched] = createResource(() => spec() !== null, fetchExternal);
+  const [fetched, { refetch }] = createResource<ExternalSource[], boolean>(
+    () => spec() !== null,
+    // A refresh that finds nothing keeps the circles already shown.
+    async (_, { value }) => {
+      const sources = await fetchExternal();
+      return sources.length > 0 ? sources : (value ?? sources);
+    },
+  );
+  const refresh = (): void => {
+    if (document.visibilityState === "visible") void refetch();
+  };
+  const refresher = setInterval(refresh, EXTERNAL_REFRESH_MS);
+  onCleanup(() => clearInterval(refresher));
   // A site whose categories are not this survey's is about something else.
   const external = createMemo(() => {
     const s = spec();

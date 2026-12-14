@@ -42,6 +42,8 @@ export const SubmitBar: Component<{
   busyText: string;
   /** True when submitting would queue the response rather than sign it now. */
   queueing: boolean;
+  /** There is no cart to add to: the response is signed outside the app. */
+  cartless?: boolean;
   onSubmit: () => void;
   onQueue: () => void;
   submitRef: (el: HTMLButtonElement) => void;
@@ -90,7 +92,7 @@ export const SubmitBar: Component<{
                 </Show>
               </div>
               <div class={css.submitActions}>
-                <Show when={!props.queueing}>
+                <Show when={!props.queueing && !props.cartless}>
                   <button
                     onClick={() => props.finish.finish(props.onQueue)}
                     disabled={!enabled()}

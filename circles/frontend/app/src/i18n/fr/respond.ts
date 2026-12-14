@@ -50,6 +50,29 @@ const respond: Messages = {
 
   // --- Connect prompt ------------------------------------------------------
   pageTitle: "Répondre : {title}",
+  cliTitle: "DRep avec des clés en ligne de commande ?",
+  cliIntro:
+    "Répondez ici sans portefeuille : saisissez votre identifiant DRep, remplissez le sondage, et vous obtenez un fichier de métadonnées et les commandes cardano-cli pour le signer et le soumettre vous-même. Vos clés ne quittent jamais votre machine.",
+  cliDrepLabel: "Identifiant DRep",
+  cliDrepBad:
+    "Ce n'est pas un identifiant DRep. Collez-le sous la forme drep1… ou le hash de clé de 56 caractères.",
+  cliDrepScript:
+    "C'est un DRep à script. Seuls les DReps à clé peuvent répondre ainsi.",
+  cliContinue: "Répondre sans portefeuille",
+  cliCreate: "Créer le fichier pour cardano-cli",
+  cliReadyTitle: "Votre réponse est prête à être signée",
+  cliReadyBody:
+    "Rien n'a encore été soumis. Elle compte une fois la transaction ci-dessous sur la chaîne, signée par votre clé DRep.",
+  cliStepFile: "1. Enregistrez le fichier de métadonnées",
+  cliDownload: "Télécharger {file}",
+  cliCopyFile: "Copier le contenu du fichier",
+  cliStepRun: "2. Construisez, signez et soumettez",
+  cliRunHint:
+    "Exécutez ces commandes à côté du fichier. Remplacez <TX_IN> et <PAYMENT_ADDRESS> par un UTxO et une adresse qui paient les frais, et indiquez vos clés de signature de paiement et de DRep.",
+  cliCopyCommands: "Copier les commandes",
+  cliEdit: "Modifier les réponses",
+  cliAfter:
+    "Une fois la transaction confirmée, votre cercle apparaît sur la page du sondage en quelques minutes.",
   connectTitle: "Connectez un portefeuille pour répondre",
   connectBody:
     "Utilisez le bouton « Connecter un portefeuille » dans l'en-tête. L'éligibilité est vérifiée par rapport aux identifiants de votre portefeuille. Vous pouvez lire le sondage et ses résultats sans vous connecter.",

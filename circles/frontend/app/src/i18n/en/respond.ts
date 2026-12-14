@@ -54,6 +54,29 @@ const respond = {
   // --- Connect prompt ------------------------------------------------------
   /** The browser tab's name; {title} is the survey's. */
   pageTitle: "Respond: {title}",
+  cliTitle: "DRep with keys on the command line?",
+  cliIntro:
+    "Answer here without a wallet: enter your DRep ID, fill in the survey, and you get a metadata file and the cardano-cli commands to sign and submit it yourself. Your keys never leave your machine.",
+  cliDrepLabel: "DRep ID",
+  cliDrepBad:
+    "That is not a DRep ID. Paste it as drep1… or as the 56-character key hash.",
+  cliDrepScript:
+    "This is a script DRep. Only key-based DReps can answer this way.",
+  cliContinue: "Answer without a wallet",
+  cliCreate: "Create file for cardano-cli",
+  cliReadyTitle: "Your response is ready to sign",
+  cliReadyBody:
+    "Nothing has been submitted yet. It counts once the transaction below is on chain, signed by your DRep key.",
+  cliStepFile: "1. Save the metadata file",
+  cliDownload: "Download {file}",
+  cliCopyFile: "Copy file contents",
+  cliStepRun: "2. Build, sign and submit",
+  cliRunHint:
+    "Run these next to the file. Replace <TX_IN> and <PAYMENT_ADDRESS> with a UTxO and address that pay the fee, and point the key files at your payment and DRep signing keys.",
+  cliCopyCommands: "Copy commands",
+  cliEdit: "Edit answers",
+  cliAfter:
+    "Once the transaction is confirmed, your circle appears on the survey page within a few minutes.",
   connectTitle: "Connect a wallet to respond",
   connectBody:
     "Use the Connect wallet button in the header. Eligibility is checked against your wallet's credentials. You can read the survey and its results without connecting.",

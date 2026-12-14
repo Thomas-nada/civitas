@@ -17,6 +17,8 @@ export const FormGate: Component<{
   s: SurveyAggregate;
   connected: boolean;
   respondable: Role[];
+  /** Shown under the connect prompt: another way to say who is answering. */
+  unconnected?: JSX.Element;
   children: JSX.Element;
 }> = (props) => {
   const v = () => viewStatus(props.s);
@@ -26,7 +28,15 @@ export const FormGate: Component<{
       when={v() === "public" || v() === "sealed"}
       fallback={<ClosedNotice v={v()} />}
     >
-      <Show when={props.connected} fallback={<ConnectPrompt />}>
+      <Show
+        when={props.connected}
+        fallback={
+          <>
+            <ConnectPrompt />
+            {props.unconnected}
+          </>
+        }
+      >
         <Show
           when={props.respondable.length > 0}
           fallback={<Ineligible def={props.s.record.definition} />}
