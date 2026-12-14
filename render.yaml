@@ -13,6 +13,8 @@ services:
     buildCommand: npm install --omit=dev && npm install --prefix frontend && npm run build
     startCommand: npm start
     envVars:
+      # Render reads this file only when the service is synced as a Blueprint;
+      # .node-version pins the same version for a service set up by hand.
       - key: NODE_VERSION
         value: 24
       - key: HOST

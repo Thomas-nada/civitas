@@ -2,6 +2,9 @@
   "name": "drep-accountability-dashboard",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
   "description": "Live Cardano DRep accountability dashboard backed by Blockfrost governance endpoints.",
   "scripts": {
     "start": "node server.js",
