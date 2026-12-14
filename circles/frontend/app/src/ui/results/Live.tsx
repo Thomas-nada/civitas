@@ -150,96 +150,96 @@ export const LiveResults: Component<{
 
   return (
     <>
-      <Show when={focusSurvey()}>
-        <h2 class={css.focusTitle}>{t("survey.focusTallyTitle")}</h2>
-      </Show>
-      {/* counted + export */}
-      <div class={css.countedRow}>
-        <span class={`${kit.chip} ${kit.chipOk}`}>
-          <span class={css.countedDot} />
-          {t("survey.counted", { n: n(publicResponses().length) })}
-        </span>
-        <Show when={(pendingProofs() ?? 0) > 0}>
-          <span class={kit.chip}>
-            {t("survey.pendingProofs", { n: n(pendingProofs()!) })}
-          </span>
-        </Show>
-        <Show when={excludedTotal() > 0}>
-          <button
-            onClick={() => setExclOpen((o) => !o)}
-            aria-expanded={exclOpen()}
-            class={kit.button}
-          >
-            {t("survey.excluded", { n: n(excludedTotal()) })}
-            <span class={css.caret} aria-hidden="true">
-              {exclOpen() ? "▴" : "▾"}
-            </span>
-          </button>
-        </Show>
-        <button
-          onClick={exportCsv}
-          disabled={props.records.length === 0}
-          class={`${kit.button} ${css.exportBtn}`}
-        >
-          <span aria-hidden="true">⤓</span>
-          {t("survey.exportCsv")}
-        </button>
-      </div>
-
-      <Show when={app.list()?.incomplete}>
-        <div class={css.incomplete}>{t("survey.incomplete")}</div>
-      </Show>
-
-      <Show when={exclOpen() && excludedTotal() > 0}>
-        <ExclusionPanel
-          excluded={exclusionSummary()}
-          endEpoch={props.def.endEpoch}
-          proofChecked={props.verdicts !== undefined}
-        />
-      </Show>
-
-      {/* role picker — one role at a time, no combined tally across roles */}
-      <Show when={roles().length > 0}>
-        <div class={css.roleFilterRow}>
-          <span class={kit.label}>{t("survey.roleFilterLabel")}</span>
-          <SegmentedToggle
-            ariaLabel={t("survey.roleFilterLabel")}
-            value={String(shown()?.role)}
-            onChange={(role) => setPickedRole(Number(role))}
-            options={roles().map((r) => ({
-              value: String(r.role),
-              label: (
-                <>
-                  {roleLabel(r.role)}
-                  <span class={css.roleCount}>{n(r.responderCount)}</span>
-                </>
-              ),
-            }))}
-          />
-        </div>
-      </Show>
-
-      {/* per-question results */}
-      <div class={css.questionResults}>
-        <For each={shown()?.questions ?? []}>
-          {(results, i) => (
-            <QuestionResult
-              q={props.def.questions[i()]}
-              label={questionChip(props.def, i())}
-              results={results}
-              responderCount={shown()!.responderCount}
-              meta={metaFor(false)}
-              level={2}
-            />
-          )}
-        </For>
-      </div>
-
       <CircleGallery
         def={props.def}
         keyStr={props.keyStr}
         records={filteredRecords()}
-      />
+      >
+        <Show when={focusSurvey()}>
+          <h2 class={css.focusTitle}>{t("survey.focusTallyTitle")}</h2>
+        </Show>
+        {/* counted + export */}
+        <div class={css.countedRow}>
+          <span class={`${kit.chip} ${kit.chipOk}`}>
+            <span class={css.countedDot} />
+            {t("survey.counted", { n: n(publicResponses().length) })}
+          </span>
+          <Show when={(pendingProofs() ?? 0) > 0}>
+            <span class={kit.chip}>
+              {t("survey.pendingProofs", { n: n(pendingProofs()!) })}
+            </span>
+          </Show>
+          <Show when={excludedTotal() > 0}>
+            <button
+              onClick={() => setExclOpen((o) => !o)}
+              aria-expanded={exclOpen()}
+              class={kit.button}
+            >
+              {t("survey.excluded", { n: n(excludedTotal()) })}
+              <span class={css.caret} aria-hidden="true">
+                {exclOpen() ? "▴" : "▾"}
+              </span>
+            </button>
+          </Show>
+          <button
+            onClick={exportCsv}
+            disabled={props.records.length === 0}
+            class={`${kit.button} ${css.exportBtn}`}
+          >
+            <span aria-hidden="true">⤓</span>
+            {t("survey.exportCsv")}
+          </button>
+        </div>
+
+        <Show when={app.list()?.incomplete}>
+          <div class={css.incomplete}>{t("survey.incomplete")}</div>
+        </Show>
+
+        <Show when={exclOpen() && excludedTotal() > 0}>
+          <ExclusionPanel
+            excluded={exclusionSummary()}
+            endEpoch={props.def.endEpoch}
+            proofChecked={props.verdicts !== undefined}
+          />
+        </Show>
+
+        {/* role picker — one role at a time, no combined tally across roles */}
+        <Show when={roles().length > 0}>
+          <div class={css.roleFilterRow}>
+            <span class={kit.label}>{t("survey.roleFilterLabel")}</span>
+            <SegmentedToggle
+              ariaLabel={t("survey.roleFilterLabel")}
+              value={String(shown()?.role)}
+              onChange={(role) => setPickedRole(Number(role))}
+              options={roles().map((r) => ({
+                value: String(r.role),
+                label: (
+                  <>
+                    {roleLabel(r.role)}
+                    <span class={css.roleCount}>{n(r.responderCount)}</span>
+                  </>
+                ),
+              }))}
+            />
+          </div>
+        </Show>
+
+        {/* per-question results */}
+        <div class={css.questionResults}>
+          <For each={shown()?.questions ?? []}>
+            {(results, i) => (
+              <QuestionResult
+                q={props.def.questions[i()]}
+                label={questionChip(props.def, i())}
+                results={results}
+                responderCount={shown()!.responderCount}
+                meta={metaFor(false)}
+                level={2}
+              />
+            )}
+          </For>
+        </div>
+      </CircleGallery>
 
       <IndividualResponses
         def={props.def}

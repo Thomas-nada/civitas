@@ -172,7 +172,8 @@ const survey: Messages = {
   circleLimits: "Chaque catégorie accepte de {min} à {max} ada.",
   circleLimitsOutside:
     "Chaque catégorie accepte de {min} à {max} ada. Hors limites : {options}. La réponse ne peut pas être soumise tant qu'elles ne sont pas modifiées.",
-  focusTallyTitle: "Sondage NCL CIP-179",
+  focusTallyTitle: "Sondage NCL CIP-179 : réponses aux options 1 et 2",
+  combinedHeading: "Résultats agrégés",
   circlesOthersTitle: "Autres cercles que nous prenons en compte",
   circleUnit: "millions d'ada",
   circleOptionChip: "Option {n}",
