@@ -21,6 +21,7 @@ import {
   type SealedSubmissionMode,
   type SurveyDefinition,
   type SurveyRef,
+  type SurveyResponse,
 } from "cip-179";
 import { sealAnswers, sealedCiphertextSize } from "cip-179/tlock";
 import {
@@ -179,7 +180,11 @@ export type Submission = {
   /** Whether submitting adds to the cart instead of signing now. */
   readonly queueing: Accessor<boolean>;
   readonly submit: (queueOnly: boolean) => Promise<void>;
+  /** The finished response without publishing it, for signing elsewhere. */
+  readonly build: () => Promise<SurveyResponse | null>;
 };
+
+type Prepared = { readonly parts: Parts; readonly response: SurveyResponse };
 
 export function createSubmission(input: {
   readonly source: ResponseSource;
@@ -209,15 +214,20 @@ export function createSubmission(input: {
     return out;
   });
 
-  const submit = async (queueOnly: boolean): Promise<void> => {
+  /**
+   * The response as it will go on chain: checked, its rationale hosted, its
+   * answers sealed where the survey asks. Null when a problem stopped it; the
+   * caller ends the busy state.
+   */
+  const prepare = async (): Promise<Prepared | null> => {
     const p = partsOf(src);
-    if (!p) return;
+    if (!p) return null;
 
     // Authoritative deadline check, against the live clock: the submit button
     // disables itself, but a click can beat the minute tick that disables it.
     if (deadline.passed(Math.floor(Date.now() / 1000))) {
       setProblems([t("respond.deadlinePassed")]);
-      return;
+      return null;
     }
 
     // The pasted rationale anchor is parsed up front so a bad hash surfaces
@@ -226,7 +236,7 @@ export function createSubmission(input: {
     const manual = rationale.parseManual();
     if (!manual.ok) {
       setProblems([...manual.problems]);
-      return;
+      return null;
     }
 
     // Everything the submission is built from is captured at click time:
@@ -244,48 +254,72 @@ export function createSubmission(input: {
       buildResponse(p.ref, p.role, p.credential, p.def.questions, answersNow),
     );
     setProblems(found.map(problemText));
-    if (found.length > 0) return;
+    if (found.length > 0) return null;
 
     setSubmitting(true);
     setError(null);
     setStepKey(steps()[0]?.key ?? "submit");
-    try {
-      if (rationale.willPin()) setBusyText(t("respond.pinningRationale"));
-      const anchor: ContentAnchor | undefined = await rationale.resolve(
-        manual.anchor,
-      );
+    if (rationale.willPin()) setBusyText(t("respond.pinningRationale"));
+    const anchor: ContentAnchor | undefined = await rationale.resolve(
+      manual.anchor,
+    );
 
-      let response = buildResponse(
+    let response = buildResponse(
+      p.ref,
+      p.role,
+      p.credential,
+      p.def.questions,
+      answersNow,
+      anchor,
+    );
+    if (sealed) {
+      // Timelock-encrypt the answers to the survey's drand round, then submit
+      // the ciphertext instead of the plaintext answers.
+      setStepKey("encrypt");
+      setBusyText(t("respond.encrypting"));
+      // Only ~/wallet/cbor is loaded lazily — it is the import that gates
+      // the heavy evolution-sdk chunk. cip-179/tlock is already statically
+      // imported above (tlock-js itself stays lazy inside its client).
+      const { evolutionCodec } = await import("~/wallet/cbor");
+      const ciphertext = await sealAnswers(
+        evolutionCodec,
+        collectAnswers(p.def.questions, answersNow),
+        sealed.round,
+        sealed.paddingSize,
+      );
+      response = buildSealedResponse(
         p.ref,
         p.role,
         p.credential,
-        p.def.questions,
-        answersNow,
+        ciphertext,
         anchor,
       );
-      if (sealed) {
-        // Timelock-encrypt the answers to the survey's drand round, then submit
-        // the ciphertext instead of the plaintext answers.
-        setStepKey("encrypt");
-        setBusyText(t("respond.encrypting"));
-        // Only ~/wallet/cbor is loaded lazily — it is the import that gates
-        // the heavy evolution-sdk chunk. cip-179/tlock is already statically
-        // imported above (tlock-js itself stays lazy inside its client).
-        const { evolutionCodec } = await import("~/wallet/cbor");
-        const ciphertext = await sealAnswers(
-          evolutionCodec,
-          collectAnswers(p.def.questions, answersNow),
-          sealed.round,
-          sealed.paddingSize,
-        );
-        response = buildSealedResponse(
-          p.ref,
-          p.role,
-          p.credential,
-          ciphertext,
-          anchor,
-        );
-      }
+    }
+    return { parts: p, response };
+  };
+
+  const ended = (): void => {
+    setSubmitting(false);
+    setBusyText(t("respond.submitting"));
+    setStepKey(null);
+  };
+
+  const build = async (): Promise<SurveyResponse | null> => {
+    try {
+      return (await prepare())?.response ?? null;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      return null;
+    } finally {
+      ended();
+    }
+  };
+
+  const submit = async (queueOnly: boolean): Promise<void> => {
+    try {
+      const prepared = await prepare();
+      if (!prepared) return;
+      const { parts: p, response } = prepared;
       setStepKey("submit");
       setBusyText(t("respond.submitting"));
       // Prove control of the responder credential via required_signers (CIP-179
@@ -308,9 +342,7 @@ export function createSubmission(input: {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setSubmitting(false);
-      setBusyText(t("respond.submitting"));
-      setStepKey(null);
+      ended();
     }
   };
 
@@ -328,5 +360,6 @@ export function createSubmission(input: {
     // goes out.
     queueing: () => app.cart().length > 0,
     submit,
+    build,
   };
 }

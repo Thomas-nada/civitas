@@ -7,7 +7,13 @@ import {
   type Component,
 } from "solid-js";
 import { A, useParams } from "@solidjs/router";
-import type { Role, SealedSubmissionMode, SurveyDefinition } from "cip-179";
+import {
+  Role,
+  type Credential,
+  type SealedSubmissionMode,
+  type SurveyDefinition,
+  type SurveyResponse,
+} from "cip-179";
 
 import { SurveyUnavailableError } from "cardano-tessera-client";
 import { useApp } from "~/state";
@@ -44,6 +50,7 @@ import {
 } from "~/domain/circle";
 import { MyCircle } from "~/ui/circles/MyCircle";
 import { TrackChoice } from "~/ui/circles/TrackChoice";
+import { CliDrepEntry, CliPanel } from "./Cli";
 import { FormGate } from "./Gate";
 import { responseDrafts } from "./draft";
 import { LabelsAbsentBanner, RestoredBanner } from "./Header";
@@ -114,9 +121,18 @@ export const Respond: Component = () => {
   // responses riding in the lazily-fetched bundle, and a stash that outlives a
   // reload. `definition()` is the enriched one, so external-content labels
   // swapping in reseeds a form the user has not edited.
+  // A DRep who signs on the command line names their credential instead of
+  // connecting a wallet; a connected wallet takes over.
+  const [cliDrep, setCliDrep] = createSignal<Credential | null>(null);
+  const [cliResponse, setCliResponse] = createSignal<SurveyResponse | null>(
+    null,
+  );
+  const offline = (): boolean => identity() === null && cliDrep() !== null;
   const responder = createMemo<Responder>(() => {
     const id = identity();
-    return id ? walletResponder(id) : {};
+    if (id) return walletResponder(id);
+    const drep = cliDrep();
+    return drep ? { [Role.DRep]: drep } : {};
   });
   const draft = createResponseDraft({
     definition,
@@ -212,6 +228,7 @@ export const Respond: Component = () => {
     if (!s || withheld()) return false;
     return (
       !sent() &&
+      cliResponse() === null &&
       (viewStatus(s) === "public" || viewStatus(s) === "sealed") &&
       draft.role() !== null
     );
@@ -256,10 +273,25 @@ export const Respond: Component = () => {
         >
           {(s) => (
             <Show
-              when={!sent()}
+              when={!sent() && cliResponse() === null}
               fallback={
-                <Show when={submission.txHash()} fallback={<QueuedNote />}>
-                  {(hash) => <SubmittedPanel hash={hash()} surveyKey={key()} />}
+                <Show
+                  when={cliResponse()}
+                  fallback={
+                    <Show when={submission.txHash()} fallback={<QueuedNote />}>
+                      {(hash) => (
+                        <SubmittedPanel hash={hash()} surveyKey={key()} />
+                      )}
+                    </Show>
+                  }
+                >
+                  {(response) => (
+                    <CliPanel
+                      response={response()}
+                      network={app.config.network}
+                      onEdit={() => setCliResponse(null)}
+                    />
+                  )}
                 </Show>
               }
             >
@@ -285,8 +317,9 @@ export const Respond: Component = () => {
 
               <FormGate
                 s={s()}
-                connected={identity() !== null}
+                connected={identity() !== null || offline()}
                 respondable={draft.respondable()}
+                unconnected={<CliDrepEntry onDrep={setCliDrep} />}
               >
                 {/* The actual form (open + eligible) */}
                 <Show when={draft.prior()}>
@@ -384,17 +417,24 @@ export const Respond: Component = () => {
           replacing={draft.prior() !== undefined}
           submitting={submission.submitting()}
           mismatch={mismatch()}
+          cartless={offline()}
           blocked={submitBlocked()}
           warning={deadline.warning()}
           network={app.config.network}
           idleText={
-            sealedMode()
-              ? t("respond.encryptAndSubmit")
-              : t("respond.signAndSubmit")
+            offline()
+              ? t("respond.cliCreate")
+              : sealedMode()
+                ? t("respond.encryptAndSubmit")
+                : t("respond.signAndSubmit")
           }
           busyText={submission.busyText()}
           queueing={submission.queueing()}
-          onSubmit={() => void submit(false)}
+          onSubmit={() =>
+            offline()
+              ? void submission.build().then(setCliResponse)
+              : void submit(false)
+          }
           onQueue={() => void submit(true)}
           submitRef={(el) => (submitButton = el)}
         />
