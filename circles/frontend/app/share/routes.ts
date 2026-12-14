@@ -1,10 +1,12 @@
 /**
- * The three addresses the app needs a server for, as plain Node handlers so
+ * The addresses the app needs a server for, as plain Node handlers so
  * the Vite servers and a host site's own server answer them alike:
  * `<base>/share/<survey key>?v=…` is a share link's preview page,
- * `<base>/share/<survey key>.png?v=…` its image, and
+ * `<base>/share/<survey key>.png?v=…` its image,
  * `<base>/external-circles.json` the circles other sites have collected,
- * fetched here because not all of them allow a cross-origin read.
+ * fetched here because not all of them allow a cross-origin read, and
+ * `POST <base>/pin-rationale` hosts a respondent's rationale on IPFS under
+ * the host's own account.
  *
  * Erasable TypeScript only: a host runs this file with Node's type stripping,
  * unbundled.
@@ -26,6 +28,10 @@ import {
   type ExternalCircle,
   type ExternalSource,
 } from "../src/domain/externalCircles.ts";
+import {
+  RATIONALE_MAX,
+  rationaleDocument,
+} from "../src/domain/rationaleDoc.ts";
 import { cardSvg, parseAmounts, sharePage, type CardPalette } from "./card.ts";
 
 export interface RouteOptions {
@@ -33,6 +39,11 @@ export interface RouteOptions {
   readonly backend: string | undefined;
   /** Where the app is mounted, without a trailing slash: empty at the root. */
   readonly base: string;
+  /**
+   * The host's own Blockfrost IPFS project id. With it the host pins
+   * respondents' rationales for them; without it that route answers 503.
+   */
+  readonly ipfsKey: string | undefined;
 }
 
 /** The words a shared circle is previewed under. */
@@ -296,6 +307,149 @@ async function external(res: ServerResponse): Promise<void> {
   res.end(JSON.stringify(sources));
 }
 
+const json = (res: ServerResponse, status: number, body: unknown): void => {
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(JSON.stringify(body));
+};
+
+/** A request body as text, or null once it is longer than `max` bytes. */
+async function bodyOf(
+  req: IncomingMessage,
+  max: number,
+): Promise<string | null> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += (chunk as Buffer).length;
+    if (size > max) return null;
+    chunks.push(chunk as Buffer);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+/**
+ * Pinning spends the host's storage on anyone's words, so it is rationed:
+ * this many pins per address in the window, and this many in all per day.
+ */
+const PINS_PER_ADDRESS = 6;
+const PIN_WINDOW_MS = 10 * 60 * 1000;
+const PINS_PER_DAY = 500;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const pinsBy = new Map<string, number[]>();
+let pinsToday: number[] = [];
+
+function mayPin(address: string): boolean {
+  const now = Date.now();
+  pinsToday = pinsToday.filter((at) => now - at < DAY_MS);
+  const mine = (pinsBy.get(address) ?? []).filter(
+    (at) => now - at < PIN_WINDOW_MS,
+  );
+  if (pinsToday.length >= PINS_PER_DAY || mine.length >= PINS_PER_ADDRESS) {
+    pinsBy.set(address, mine);
+    return false;
+  }
+  pinsToday.push(now);
+  pinsBy.set(address, [...mine, now]);
+  return true;
+}
+
+const BLOCKFROST_IPFS = "https://ipfs.blockfrost.io/api/v0/ipfs";
+
+/** Adds and pins `text` on Blockfrost IPFS, and returns its content id. */
+async function pin(projectId: string, text: string): Promise<string> {
+  const form = new FormData();
+  form.append(
+    "file",
+    new Blob([text], { type: "application/json" }),
+    "rationale.json",
+  );
+  const headers = { project_id: projectId };
+  const signal = (): AbortSignal => AbortSignal.timeout(30_000);
+  const added = await fetch(`${BLOCKFROST_IPFS}/add`, {
+    method: "POST",
+    headers,
+    body: form,
+    signal: signal(),
+  });
+  if (!added.ok) throw new Error(`add HTTP ${added.status}`);
+  const cid = ((await added.json()) as { ipfs_hash?: unknown }).ipfs_hash;
+  if (typeof cid !== "string") throw new Error("no ipfs_hash");
+  // An added object that is not pinned is collected after a while.
+  const pinned = await fetch(`${BLOCKFROST_IPFS}/pin/add/${cid}`, {
+    method: "POST",
+    headers,
+    signal: signal(),
+  });
+  if (!pinned.ok) throw new Error(`pin HTTP ${pinned.status}`);
+  return cid;
+}
+
+/**
+ * Hosts a rationale: `{ specVersion, comment }` in, `{ uri }` out. The server
+ * builds the document itself, so the route pins nothing but rationales; the
+ * browser builds the same text to hash it.
+ */
+async function pinRationale(
+  opts: RouteOptions,
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return json(res, 405, { error: "POST only." });
+  }
+  if (!opts.ipfsKey)
+    return json(res, 503, { error: "This site does not host rationales." });
+  // A page on another site cannot spend this one's storage.
+  const from = req.headers.origin;
+  if (from && from !== origin(req))
+    return json(res, 403, { error: "Not from this site." });
+  const text = await bodyOf(req, 64 * 1024);
+  const sent = ((): { specVersion?: unknown; comment?: unknown } => {
+    try {
+      const parsed: unknown = text === null ? null : JSON.parse(text);
+      return typeof parsed === "object" && parsed !== null ? parsed : {};
+    } catch {
+      return {};
+    }
+  })();
+  const comment = typeof sent.comment === "string" ? sent.comment.trim() : "";
+  const specVersion = sent.specVersion;
+  if (
+    comment === "" ||
+    comment.length > RATIONALE_MAX ||
+    typeof specVersion !== "number" ||
+    !Number.isInteger(specVersion) ||
+    specVersion < 0 ||
+    specVersion > 1000
+  )
+    return json(res, 400, {
+      error: `A rationale is 1 to ${RATIONALE_MAX} characters.`,
+    });
+  const forwarded = req.headers["x-forwarded-for"];
+  const address =
+    (Array.isArray(forwarded) ? forwarded[0] : forwarded)
+      ?.split(",")[0]
+      ?.trim() ||
+    req.socket.remoteAddress ||
+    "unknown";
+  if (!mayPin(address))
+    return json(res, 429, { error: "Too many rationales; try again later." });
+  try {
+    const cid = await pin(
+      opts.ipfsKey,
+      rationaleDocument(specVersion, comment),
+    );
+    json(res, 200, { uri: `ipfs://${cid}` });
+  } catch (err) {
+    console.warn(`[pin rationale] ${String(err)}`);
+    json(res, 502, { error: "The rationale could not be hosted." });
+  }
+}
+
 /**
  * Answers a request if it is one of the app's server routes, and says whether
  * it did. A request may arrive with or without the mount path in front.
@@ -311,6 +465,10 @@ export function circlesRoutes(
         : url.pathname;
     if (path === "/external-circles.json") {
       await external(res);
+      return true;
+    }
+    if (path === "/pin-rationale") {
+      await pinRationale(opts, req, res);
       return true;
     }
     if (path.startsWith("/share/")) {

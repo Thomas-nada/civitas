@@ -7,8 +7,12 @@ import {
 } from "solid-js";
 import { A } from "@solidjs/router";
 import { SPEC_VERSION, type ContentAnchor } from "cip-179";
+import { blake2b256 } from "cip-179/content";
 import { hexToBytes } from "cip-179/domain";
 
+import { ORG_NAME } from "~/brand";
+import { appBase, envHostPins } from "~/config";
+import { RATIONALE_MAX, rationaleDocument } from "~/domain/rationaleDoc";
 import { useApp } from "~/state";
 import { IPFS_PROVIDERS } from "~/enrichment/providers";
 import { Disclosure } from "~/ui/components/Disclosure";
@@ -49,6 +53,11 @@ export type Rationale = {
   readonly inputs: Accessor<RationaleInputs>;
   /** Back to how a first visit shows the section. */
   readonly reset: () => void;
+  /**
+   * Whether the site hosts the written text itself. Then writing is the only
+   * way in: no providers to configure, no anchor to paste.
+   */
+  readonly hosted: boolean;
   /** Whether any IPFS provider is configured, so writing can actually pin. */
   readonly hasPinning: Accessor<boolean>;
   /** Whether submitting will pin — an extra, network-bound step before signing. */
@@ -73,19 +82,22 @@ export type Rationale = {
 /**
  * Optional voter rationale: an off-chain document, hash-anchored on the
  * response (CIP-179 key 5). Purely informational — no effect on validation or
- * tallies. Either *write* it, and the app pins it to your IPFS providers and
- * fills the anchor, or *paste* an already-hosted URI and its hash.
+ * tallies. Either *write* it, and it is pinned (by the site when it hosts
+ * rationales, otherwise to your own IPFS providers) and the anchor filled in,
+ * or *paste* an already-hosted URI and its hash.
  */
 export function createRationale(kept?: RationaleInputs): Rationale {
   const app = useApp();
 
+  const hosted = envHostPins();
   const hasPinning = (): boolean =>
-    IPFS_PROVIDERS.some((p) => app.ipfsTokens[p.id]?.trim());
+    hosted || IPFS_PROVIDERS.some((p) => app.ipfsTokens[p.id]?.trim());
   const initialMode = (): RationaleMode => (hasPinning() ? "write" : "manual");
   const [on, setOn] = createSignal(kept?.on ?? false);
-  const [mode, setMode] = createSignal<RationaleMode>(
+  const [chosenMode, setMode] = createSignal<RationaleMode>(
     kept?.mode ?? initialMode(),
   );
+  const mode = (): RationaleMode => (hosted ? "write" : chosenMode());
   const [text, setText] = createSignal(kept?.text ?? "");
   const [uri, setUri] = createSignal(kept?.uri ?? "");
   const [hash, setHash] = createSignal(kept?.hash ?? "");
@@ -118,6 +130,7 @@ export function createRationale(kept?: RationaleInputs): Rationale {
       setUri("");
       setHash("");
     },
+    hosted,
     hasPinning,
     willPin: () => on() && mode() === "write" && text().trim() !== "",
 
@@ -156,13 +169,30 @@ export function createRationale(kept?: RationaleInputs): Rationale {
       if (mode() === "manual") return manual;
       const body = text().trim();
       if (body === "") return undefined;
-      const { pinJson } = await import("~/enrichment/pin");
-      const doc = {
-        specVersion: SPEC_VERSION,
-        kind: "cardano-survey-rationale",
-        body: { comment: body },
-      };
-      const pinned = await pinJson(doc, "rationale.json", app.ipfsTokens);
+      const bytes = new TextEncoder().encode(
+        rationaleDocument(SPEC_VERSION, body),
+      );
+      if (hosted) {
+        const res = await fetch(`${appBase()}/pin-rationale`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ specVersion: SPEC_VERSION, comment: body }),
+        });
+        const answer = (await res.json().catch(() => ({}))) as {
+          uri?: string;
+          error?: string;
+        };
+        if (!res.ok || !answer.uri)
+          throw new Error(answer.error ?? t("respond.ratHostFailed"));
+        return { uri: answer.uri, hash: blake2b256(bytes) };
+      }
+      const { pinBytes } = await import("~/enrichment/pin");
+      const pinned = await pinBytes(
+        bytes,
+        "rationale.json",
+        "application/json",
+        app.ipfsTokens,
+      );
       return { uri: pinned.uri, hash: pinned.hash };
     },
   };
@@ -182,16 +212,18 @@ export const RationaleSection: Component<{ r: Rationale }> = (props) => (
     onToggle={props.r.setOn}
   >
     <div class={css.ratBody}>
-      <SegmentedToggle
-        ariaLabel={t("respond.ratSourceLabel")}
-        wrapStyle={{ "align-self": "flex-start" }}
-        value={props.r.mode()}
-        onChange={props.r.setMode}
-        options={[
-          { value: "write", label: t("respond.ratModeWrite") },
-          { value: "manual", label: t("respond.ratModeManual") },
-        ]}
-      />
+      <Show when={!props.r.hosted}>
+        <SegmentedToggle
+          ariaLabel={t("respond.ratSourceLabel")}
+          wrapStyle={{ "align-self": "flex-start" }}
+          value={props.r.mode()}
+          onChange={props.r.setMode}
+          options={[
+            { value: "write", label: t("respond.ratModeWrite") },
+            { value: "manual", label: t("respond.ratModeManual") },
+          ]}
+        />
+      </Show>
 
       <Show
         when={props.r.mode() === "write"}
@@ -226,6 +258,7 @@ export const RationaleSection: Component<{ r: Rationale }> = (props) => (
           <textarea
             value={props.r.text()}
             rows={4}
+            maxLength={RATIONALE_MAX}
             placeholder={t("respond.ratWritePlaceholder")}
             onInput={(e) => props.r.setText(e.currentTarget.value)}
             class={kit.field}
@@ -243,7 +276,11 @@ export const RationaleSection: Component<{ r: Rationale }> = (props) => (
             </p>
           }
         >
-          <p class={body.ratHint}>{t("respond.ratWriteHint")}</p>
+          <p class={body.ratHint}>
+            {props.r.hosted
+              ? t("respond.ratHostHint", { org: ORG_NAME })
+              : t("respond.ratWriteHint")}
+          </p>
         </Show>
       </Show>
     </div>

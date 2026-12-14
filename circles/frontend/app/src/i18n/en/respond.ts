@@ -96,6 +96,10 @@ const respond = {
   ratNoPinningBefore: "No IPFS provider is configured. Add a token in",
   ratSettingsLink: "Settings",
   ratNoPinningAfter: "to pin from here, or switch to “Paste anchor”.",
+  /** {org} is the site that hosts the text, shown verbatim. */
+  ratHostHint:
+    "On submit, {org} publishes this text on IPFS and links it from your response. It is public and cannot be removed afterwards. Informational only; it never affects validation or tallies.",
+  ratHostFailed: "The rationale could not be hosted.",
   ratWriteHint:
     "On submit, this is pinned to your IPFS providers and anchored (URI + blake2b-256 hash) on your response. Informational only; it never affects validation or tallies.",
 

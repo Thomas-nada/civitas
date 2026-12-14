@@ -8395,9 +8395,10 @@ function handleAdvent(req, res, url) {
 
 // ── NCL circles (civitasexplorer.com/circles/) ───────────────────────────────
 // The 2027 NCL survey is its own Vite app in ./circles (a rebranded Tessera),
-// built with `npm run build:circles` into ./circles/frontend/app/dist. Three
-// of its addresses need a server: a share link's preview page and image, and
-// the circles collected by other sites. The app's own module answers them
+// built with `npm run build:circles` into ./circles/frontend/app/dist. Some
+// of its addresses need a server: a share link's preview page and image, the
+// circles collected by other sites, and hosting a respondent's rationale on
+// IPFS with BLOCKFROST_IPFS_KEY. The app's own module answers them
 // (TypeScript, run through Node's type stripping), configured with what the
 // build wrote to dist/deployment.json so server and bundle agree.
 const CIRCLES_PREFIX = "/circles/";
@@ -8412,7 +8413,11 @@ function circlesRoutes() {
         await fs.promises.readFile(path.join(CIRCLES_DIST_PATH, "deployment.json"), "utf8")
       );
       const routes = await import(pathToFileURL(path.join(CIRCLES_APP_PATH, "share", "routes.ts")).href);
-      return routes.circlesRoutes({ backend: deployment.indexerUrl, base: CIRCLES_PREFIX.slice(0, -1) });
+      return routes.circlesRoutes({
+        backend: deployment.indexerUrl,
+        base: CIRCLES_PREFIX.slice(0, -1),
+        ipfsKey: BLOCKFROST_IPFS_KEY || undefined
+      });
     })();
     // A failed load (the app not built yet) is retried on the next request.
     circlesRoutesPromise.catch(() => {
@@ -8431,8 +8436,11 @@ function handleCircles(req, res, url) {
   }
   if (!url.pathname.startsWith(CIRCLES_PREFIX)) return false;
   const rest = url.pathname.slice(CIRCLES_PREFIX.length);
-  if (rest === "external-circles.json" || rest.startsWith("share/")) {
-    if (req.method !== "GET" && req.method !== "HEAD") {
+  // Hosting a respondent's rationale is the one route that takes a POST; the
+  // app's module answers for the method itself.
+  const pinning = rest === "pin-rationale";
+  if (pinning || rest === "external-circles.json" || rest.startsWith("share/")) {
+    if (!pinning && req.method !== "GET" && req.method !== "HEAD") {
       res.writeHead(405, { Allow: "GET, HEAD" });
       res.end();
       return true;
