@@ -161,6 +161,9 @@ const survey: Messages = {
   combinedTitle: "Tous les cercles réunis",
   combinedHint:
     "Les réponses à ce sondage et les cercles récupérés sur d'autres sites, moyennés ensemble à raison d'une voix par cercle. Une personne présente sur plusieurs sites compte une fois pour chacun. La proposition de référence d'Intersect est exclue.",
+  combinedSurveyTitle: "Réponses au sondage CIP-179 réunies",
+  combinedSurveyHint:
+    "Uniquement les réponses à ce sondage, en moyenne, avec une voix par réponse.",
   combinedMean: "Total moyen",
   combinedMedian: "Total médian",
   combinedVoices: "Cercles comptés",
@@ -192,15 +195,37 @@ const survey: Messages = {
   guideCliTitle: "Avec des clés en ligne de commande",
   guideCli1:
     "Cliquez sur Répondre à ce sondage, ignorez Connecter un portefeuille et saisissez votre identifiant DRep dans le cadre en dessous.",
-  guideCli3:
-    "Cliquez sur Créer le fichier pour cardano-cli, puis téléchargez response.json et copiez les commandes.",
-  guideCli4:
-    "Sur la machine qui détient vos clés, indiquez l'UTxO et l'adresse qui paient les frais, exécutez les trois commandes et signez avec vos clés de paiement et de DRep.",
   guideScriptTitle: "En tant que DRep à script",
-  guideScript3:
-    "Cliquez sur Créer le fichier pour cardano-cli, puis téléchargez response.json et copiez les commandes. Elles comportent une première étape supplémentaire : envoyer un peu d'ada à l'adresse de votre script.",
-  guideScript4:
-    "Exécutez les commandes avec le script natif de votre DRep enregistré sous drep.script, en signant avec les clés que le script exige.",
+  guideCli3:
+    "Cliquez sur Créer le fichier pour cardano-cli et téléchargez response.json. Conservez le fichier tel quel. La page affiche aussi ces commandes avec le hachage de votre clé DRep déjà rempli.",
+  guideCliNeeds:
+    "Il vous faut : cardano-cli avec un accès au réseau, une adresse de paiement avec quelques ada et sa clé de signature (payment.skey), et votre clé de signature DRep (drep.skey). La réponse ne paie personne ; le seul coût est celui des frais de transaction.",
+  guideUtxo:
+    "Trouvez une sortie à votre adresse de paiement pour payer les frais et notez-la comme <TX_IN>, sous la forme txhash#index.",
+  guideCliBuild:
+    "Construisez la transaction. <DREP_KEY_HASH> est le hachage de votre clé DRep ; la page le remplit à partir de votre identifiant DRep. C'est son inscription comme signataire requis qui prouve que la réponse est la vôtre.",
+  guideCliSign: "Signez avec votre clé de paiement et votre clé DRep.",
+  guideSubmit: "Soumettez.",
+  guideCheck:
+    "Vérification : cette commande affiche l'identifiant de la transaction. Dans un explorateur, la transaction présente des métadonnées sous l'étiquette 17.",
+  guideScriptNeeds:
+    "Pour un DRep qui est un script natif (multi-signature). Il vous faut : cardano-cli avec un accès au réseau, une adresse de paiement avec quelques ada et sa clé de signature (payment.skey), le fichier du script de votre DRep enregistré sous drep.script, et les clés de signature que le script exige.",
+  guideScriptAddress:
+    "Calculez l'adresse du script. cardano-cli n'attache un script que si la transaction l'utilise ; la réponse dépense donc une petite sortie détenue à cette adresse.",
+  guideScriptFund:
+    "Envoyez 2 ada à cette adresse, une seule fois. Ils vous reviennent en monnaie dans la réponse.",
+  guideScriptUtxo:
+    "Une fois la transaction confirmée, trouvez la nouvelle sortie et notez-la comme <SCRIPT_TX_IN>. Choisissez un nouveau <TX_IN> à votre adresse de paiement pour les frais.",
+  guideScriptBuild:
+    "Construisez la réponse. Répétez --required-signer-hash pour chaque clé qui signera pour le script, en nombre suffisant pour le satisfaire. <SIGNATURES> est ce nombre de clés plus une pour la clé de paiement.",
+  guideScriptSign:
+    "Signez avec la clé de paiement et chacune de ces clés (un --signing-key-file par signataire).",
+  guideScriptWitness:
+    "Si les signataires sont sur des machines distinctes : chacun crée un témoin à partir du même response.tx.raw, puis une personne les assemble.",
+  guideScriptTimelock:
+    "Un script avec verrous temporels exige aussi des --invalid-before et --invalid-hereafter correspondants dans la commande de construction.",
+  guideScriptPlutus:
+    "Un DRep qui est un script Plutus ne peut pas répondre à ce sondage.",
   guideAfter:
     "Seules les réponses inscrites sur la chaîne comptent. La vôtre apparaît ici quelques minutes après la confirmation de la transaction, et une nouvelle réponse la remplace.",
   circleMine: "Mon cercle",

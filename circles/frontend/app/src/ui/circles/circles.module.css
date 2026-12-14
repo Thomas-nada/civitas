@@ -274,6 +274,21 @@
   font-size: 14px;
   line-height: 1.55;
 }
+.guide li {
+  margin-top: 8px;
+}
+.guideCode {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--sunken);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
 .guideNote {
   margin: 12px 0 0;
   color: var(--muted);

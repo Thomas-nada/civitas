@@ -175,6 +175,9 @@ const survey = {
   combinedTitle: "All circles combined",
   combinedHint:
     "Responses to this survey and the circles fetched from other sites, averaged together with one voice per circle. Someone listed on several sites counts once for each. Intersect's baseline is left out.",
+  combinedSurveyTitle: "CIP-179 survey responses combined",
+  combinedSurveyHint:
+    "Only the responses to this survey, averaged with one voice per response.",
   combinedMean: "Average total",
   combinedMedian: "Median total",
   combinedVoices: "Circles counted",
@@ -206,15 +209,37 @@ const survey = {
   guideCliTitle: "With keys on the command line",
   guideCli1:
     "Press Respond to this survey, skip Connect wallet, and enter your DRep ID in the box below it.",
-  guideCli3:
-    "Press Create file for cardano-cli, then download response.json and copy the commands.",
-  guideCli4:
-    "On the machine with your keys, fill in the fee-paying UTxO and address, run the three commands, and sign with your payment and DRep keys.",
   guideScriptTitle: "As a script DRep",
-  guideScript3:
-    "Press Create file for cardano-cli, then download response.json and copy the commands. They include one extra first step: sending a little ada to your script's own address.",
-  guideScript4:
-    "Run the commands with your DRep's native script saved as drep.script, signing with the keys the script requires.",
+  guideCli3:
+    "Press Create file for cardano-cli and download response.json. Keep the file exactly as downloaded. The page also shows these commands with your DRep key hash filled in.",
+  guideCliNeeds:
+    "You need: cardano-cli with access to the network, a payment address with a few ada and its signing key (payment.skey), and your DRep signing key (drep.skey). The response pays nobody; the only cost is the transaction fee.",
+  guideUtxo:
+    "Find an output at your payment address to pay the fee, and note it as <TX_IN> in the form txhash#index.",
+  guideCliBuild:
+    "Build the transaction. <DREP_KEY_HASH> is your DRep key hash; the page fills it in from your DRep ID. Listing it as a required signer is what proves the response is yours.",
+  guideCliSign: "Sign with both your payment key and your DRep key.",
+  guideSubmit: "Submit.",
+  guideCheck:
+    "Check: this prints the transaction ID. In an explorer the transaction shows metadata under label 17.",
+  guideScriptNeeds:
+    "For a DRep that is a native (multi-signature) script. You need: cardano-cli with access to the network, a payment address with a few ada and its signing key (payment.skey), your DRep's script file saved as drep.script, and the signing keys the script requires.",
+  guideScriptAddress:
+    "Work out the script's own address. cardano-cli only attaches a script that the transaction uses, so the response spends a small output held there.",
+  guideScriptFund:
+    "Send 2 ada to that address, once. It comes back to you as change in the response.",
+  guideScriptUtxo:
+    "When that confirms, find the new output and note it as <SCRIPT_TX_IN>. Pick a fresh <TX_IN> at your payment address for the fee.",
+  guideScriptBuild:
+    "Build the response. Repeat --required-signer-hash once for each key that will sign for the script, enough to satisfy it. <SIGNATURES> is that number of keys plus one for the payment key.",
+  guideScriptSign:
+    "Sign with the payment key and each of those keys (one --signing-key-file per signer).",
+  guideScriptWitness:
+    "If the signers are on separate machines instead: each one creates a witness from the same response.tx.raw, and one person assembles them.",
+  guideScriptTimelock:
+    "A script with time locks also needs matching --invalid-before and --invalid-hereafter in the build command.",
+  guideScriptPlutus:
+    "A DRep that is a Plutus script cannot respond to this survey.",
   guideAfter:
     "Only responses that reach the chain count. Yours appears here a few minutes after the transaction confirms, and answering again replaces it.",
   circleMine: "My circle",

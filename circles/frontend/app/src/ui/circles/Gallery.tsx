@@ -12,7 +12,7 @@ import {
   type Component,
 } from "solid-js";
 import { A } from "@solidjs/router";
-import { combine } from "~/domain/combined";
+import { combine, type Combined } from "~/domain/combined";
 import type { SurveyDefinition } from "cip-179";
 import type { ResponseRecord } from "cip-179/domain";
 
@@ -53,6 +53,44 @@ export async function fetchExternal(): Promise<ExternalSource[]> {
 /** A response's author as the gallery names them: role and short credential. */
 export const responder = (rec: ResponseRecord): string =>
   `${roleLabel(rec.response.role)} ${shortCred(rec.response.credential)}`;
+
+/** One set of circles averaged: the totals, and the split where there is one. */
+const CombinedView: Component<{
+  of: Combined;
+  title: string;
+  hint: string;
+}> = (props) => (
+  <section class={css.section}>
+    <h2 class={css.heading}>{props.title}</h2>
+    <p class={css.hint}>{props.hint}</p>
+    <div class={css.mine}>
+      <dl class={css.combinedTotals}>
+        <div>
+          <dt>{t("survey.combinedMean")}</dt>
+          <dd>{amount(props.of.meanTotal)}</dd>
+        </div>
+        <div>
+          <dt>{t("survey.combinedMedian")}</dt>
+          <dd>{amount(props.of.medianTotal)}</dd>
+        </div>
+        <div>
+          <dt>{t("survey.combinedVoices")}</dt>
+          <dd>{props.of.voices}</dd>
+        </div>
+      </dl>
+      <Show when={props.of.split}>
+        {(split) => (
+          <>
+            <p class={css.status}>
+              {t("survey.combinedSplit", { count: props.of.splitVoices })}
+            </p>
+            <CircleFigure circle={split()} label={props.title} />
+          </>
+        )}
+      </Show>
+    </div>
+  </section>
+);
 
 export const CircleGallery: Component<{
   def: SurveyDefinition;
@@ -114,6 +152,15 @@ export const CircleGallery: Component<{
   const detail = (search: Record<string, string>): string =>
     `/survey/${encodeURIComponent(props.keyStr)}/circle?${new URLSearchParams(search)}`;
 
+  const surveyOnly = createMemo(() => {
+    const s = spec();
+    return s
+      ? combine(
+          s,
+          circles().map((c) => c.circle),
+        )
+      : null;
+  });
   const combined = createMemo(() => {
     const s = spec();
     return s
@@ -130,41 +177,20 @@ export const CircleGallery: Component<{
     <Show when={circles().length > 0 || external().length > 0}>
       <Show when={combined()}>
         {(all) => (
-          <section class={css.section}>
-            <h2 class={css.heading}>{t("survey.combinedTitle")}</h2>
-            <p class={css.hint}>{t("survey.combinedHint")}</p>
-            <div class={css.mine}>
-              <dl class={css.combinedTotals}>
-                <div>
-                  <dt>{t("survey.combinedMean")}</dt>
-                  <dd>{amount(all().meanTotal)}</dd>
-                </div>
-                <div>
-                  <dt>{t("survey.combinedMedian")}</dt>
-                  <dd>{amount(all().medianTotal)}</dd>
-                </div>
-                <div>
-                  <dt>{t("survey.combinedVoices")}</dt>
-                  <dd>{all().voices}</dd>
-                </div>
-              </dl>
-              <Show when={all().split}>
-                {(split) => (
-                  <>
-                    <p class={css.status}>
-                      {t("survey.combinedSplit", {
-                        count: all().splitVoices,
-                      })}
-                    </p>
-                    <CircleFigure
-                      circle={split()}
-                      label={t("survey.combinedTitle")}
-                    />
-                  </>
-                )}
-              </Show>
-            </div>
-          </section>
+          <CombinedView
+            of={all()}
+            title={t("survey.combinedTitle")}
+            hint={t("survey.combinedHint")}
+          />
+        )}
+      </Show>
+      <Show when={surveyOnly()}>
+        {(own) => (
+          <CombinedView
+            of={own()}
+            title={t("survey.combinedSurveyTitle")}
+            hint={t("survey.combinedSurveyHint")}
+          />
         )}
       </Show>
       <section class={css.section}>
