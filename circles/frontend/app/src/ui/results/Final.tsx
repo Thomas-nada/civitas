@@ -27,7 +27,6 @@ import { SegmentedToggle } from "~/ui/components/SegmentedToggle";
 import { downloadCsv, downloadJson } from "~/util/download";
 import { t, n } from "~/i18n";
 import { responsesCsv, type CsvEntry } from "./export";
-import { InfoNote } from "./Card";
 import { QuestionResult, metaFor } from "./Question";
 import { RevealNotice, type SealedReveal } from "./Sealed";
 
@@ -133,11 +132,15 @@ export const FinalResults: Component<{
 
   return (
     <>
-      <InfoNote onShowRaw={props.onShowRaw} />
-
       {/* Export the raw artifact + a votes/weights CSV — available even for a
           cancelled survey (the artifact still records the cancellation). */}
       <div class={css.artifactActions}>
+        <button
+          class={`${kit.button} ${kit.quiet}`}
+          onClick={() => props.onShowRaw()}
+        >
+          {t("survey.weightedShowRaw")}
+        </button>
         <button class={kit.button} onClick={exportArtifact}>
           <span aria-hidden="true">⤓</span>
           {t("survey.exportArtifact")}

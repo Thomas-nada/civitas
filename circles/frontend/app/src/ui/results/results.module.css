@@ -418,29 +418,6 @@
   font-size: 12.5px;
   color: var(--warn);
 }
-.disclaimer {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  padding: 12px 15px;
-  margin-top: 14px;
-}
-.disclaimerBadge {
-  flex: none;
-  margin-top: 1px;
-}
-.disclaimerText {
-  font-size: 12.5px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-.disclaimerText b {
-  font-weight: 500;
-  color: var(--body);
-}
 .weightedRoleHead {
   display: flex;
   align-items: baseline;

@@ -1,3 +1,75 @@
 /* respond-ui's components' styles, scoped here: the widget, built from source
    into this app, reads the same file as text and needs its names literal. */
 @import "cardano-tessera-respond-ui/body.css";
+
+/* The sliders, drawn here instead of by the browser: a native range input
+   looks different in every browser and, in some, has no visible handle.
+   `-webkit-` and `-moz-` rules cannot share a selector list: a browser drops
+   the whole rule on a pseudo-element it does not know. */
+.rangeFull,
+.rangeFullBlock {
+  appearance: none;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.rangeFull::-webkit-slider-runnable-track,
+.rangeFullBlock::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tessera-control-line);
+}
+.rangeFull::-moz-range-track,
+.rangeFullBlock::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tessera-control-line);
+}
+.rangeFull::-moz-range-progress,
+.rangeFullBlock::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--tessera-accent);
+}
+.rangeFull::-webkit-slider-thumb,
+.rangeFullBlock::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  /* Centres the handle on the 6px track. */
+  margin-top: -9px;
+  border: 3px solid var(--tessera-card);
+  border-radius: 50%;
+  background: var(--tessera-accent);
+  box-shadow: 0 0 0 1px var(--tessera-accent);
+}
+.rangeFull::-moz-range-thumb,
+.rangeFullBlock::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--tessera-card);
+  border-radius: 50%;
+  background: var(--tessera-accent);
+  box-shadow: 0 0 0 1px var(--tessera-accent);
+}
+.rangeFull:focus-visible,
+.rangeFullBlock:focus-visible {
+  outline: 2px solid var(--tessera-accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* No answer yet: a hollow handle resting mid-track, nothing filled. */
+.rangeUnset::-webkit-slider-thumb {
+  background: var(--tessera-card);
+  box-shadow: 0 0 0 2px var(--tessera-muted);
+}
+.rangeUnset::-moz-range-thumb {
+  background: var(--tessera-card);
+  box-shadow: 0 0 0 2px var(--tessera-muted);
+}
+.rangeUnset::-moz-range-progress {
+  background: transparent;
+}
