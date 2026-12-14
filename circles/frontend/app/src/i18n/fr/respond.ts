@@ -90,6 +90,9 @@ const respond: Messages = {
   ratSettingsLink: "Paramètres",
   ratNoPinningAfter:
     "pour épingler depuis ici, ou passez à « Coller l'ancre ».",
+  ratHostHint:
+    "À l'envoi, {org} publie ce texte sur IPFS et le relie à votre réponse. Il est public et ne peut plus être retiré ensuite. Informatif uniquement ; n'affecte jamais la validation ni les décomptes.",
+  ratHostFailed: "La justification n'a pas pu être hébergée.",
   ratWriteHint:
     "À l'envoi, ceci est épinglé sur vos fournisseurs IPFS et ancré (URI + hash blake2b-256) sur votre réponse. Informatif uniquement ; n'affecte jamais la validation ni les décomptes.",
 

@@ -15,8 +15,10 @@ This repo contains:
 `civitasexplorer.com/circles/`. Like the advent calendar it is its own Vite
 app, built by `npm run build:circles` (a pnpm workspace, so the script fetches
 pnpm through `npx`) and served by `server.js`, which also answers its share
-links (`/circles/share/…`) and the circles it collects from other sites
-(`/circles/external-circles.json`). It stays up while the rest of Civitas
+links (`/circles/share/…`), the circles it collects from other sites
+(`/circles/external-circles.json`), and hosts respondents' rationales on IPFS
+(`POST /circles/pin-rationale`, using `BLOCKFROST_IPFS_KEY`, rationed per
+address and per day). It stays up while the rest of Civitas
 redirects to the calendar.
 
 Which network and backend it uses, and where it is mounted, are in

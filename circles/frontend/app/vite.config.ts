@@ -52,6 +52,7 @@ export default defineConfig(({ command, mode }) => {
       serverRoutes({
         backend: deployment.indexerUrl,
         base: deployment.base.replace(/\/$/, ""),
+        ipfsKey: process.env.BLOCKFROST_IPFS_KEY,
       }),
     ],
     define: { __DEPLOYMENT__: JSON.stringify(deployment) },

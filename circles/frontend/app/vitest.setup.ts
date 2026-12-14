@@ -6,6 +6,7 @@ import type { Deployment } from "./deployments";
 (globalThis as { __DEPLOYMENT__?: Deployment }).__DEPLOYMENT__ = {
   network: "preview",
   base: "/",
+  hostPins: false,
   appUrls: {},
   commit: "test",
 };

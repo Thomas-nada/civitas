@@ -48,7 +48,7 @@ describe("build network", () => {
   test.each(["mainnet", "preprod", "preview"] as const)(
     "reads %s from the injected deployment",
     (network) => {
-      stubDeployment({ network, base: "/", appUrls: {} });
+      stubDeployment({ network, base: "/", hostPins: false, appUrls: {} });
       expect(envNetwork()).toBe(network);
     },
   );
@@ -60,7 +60,12 @@ describe("build network", () => {
   });
 
   test("keeps local settings isolated between the two testnets", () => {
-    stubDeployment({ network: "preprod", base: "/", appUrls: {} });
+    stubDeployment({
+      network: "preprod",
+      base: "/",
+      hostPins: false,
+      appUrls: {},
+    });
     storeKoiosToken("preprod-token");
     expect(store.get("tessera.koiosToken.preprod")).toBe("preprod-token");
     expect(store.get("tessera.koiosToken.preview")).toBeUndefined();
@@ -70,6 +75,7 @@ describe("build network", () => {
     stubDeployment({
       network: "preprod",
       base: "/",
+      hostPins: false,
       appUrls: {
         mainnet: "https://mainnet.example",
         preprod: "https://preprod.example",

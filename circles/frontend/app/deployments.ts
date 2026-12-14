@@ -11,7 +11,7 @@ import { NETWORKS, type Network } from "../../packages/client/src/network.ts";
  * into the bundle, but the values are deployment-specific (which URLs), so
  * they come from build-time environment variables —
  * `TESSERA_BACKEND_URL_<NETWORK>`, `TESSERA_APP_URL_<NETWORK>` and the
- * optional `TESSERA_APP_BASE` — loaded
+ * optional `TESSERA_APP_BASE` and `TESSERA_HOST_PINS` — loaded
  * from the git-ignored `.env.deploy` (template: `.env.deploy.example`), with
  * variables already set in the environment taking precedence. Vite injects
  * the resolved value as the `__DEPLOYMENT__` global (see vite.config.ts);
@@ -38,6 +38,11 @@ export interface Deployment {
    * slash: `/` on a host of its own, `/circles/` inside another site.
    */
   readonly base: string;
+  /**
+   * Whether the site the app is served from hosts respondents' rationales on
+   * IPFS for them (`POST <base>/pin-rationale`), so they only write text.
+   */
+  readonly hostPins: boolean;
   /** Deployed app URLs to cross-link from the header; self is filtered out. */
   readonly appUrls: Partial<Record<Network, string>>;
   /**
@@ -80,9 +85,10 @@ function target(
   if (command === "serve") {
     const network = mode === "development" ? "preview" : requireNetwork(mode);
     const url = process.env.TESSERA_BACKEND_URL ?? "http://localhost:8787";
+    const hostPins = Boolean(process.env.BLOCKFROST_IPFS_KEY);
     return url
-      ? { network, indexerUrl: url, base: "/", appUrls: {} }
-      : { network, base: "/", appUrls: {} };
+      ? { network, indexerUrl: url, base: "/", hostPins, appUrls: {} }
+      : { network, base: "/", hostPins, appUrls: {} };
   }
   return buildDeployment(requireNetwork(mode));
 }
@@ -131,9 +137,10 @@ function buildDeployment(network: Network): Omit<Deployment, "commit"> {
       "//",
       "/",
     );
+  const hostPins = env.TESSERA_HOST_PINS === "1";
   return backendUrl
-    ? { network, indexerUrl: backendUrl, base, appUrls }
-    : { network, base, appUrls };
+    ? { network, indexerUrl: backendUrl, base, hostPins, appUrls }
+    : { network, base, hostPins, appUrls };
 }
 
 function deployEnv(): Record<string, string> {

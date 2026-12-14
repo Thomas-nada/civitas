@@ -42,6 +42,11 @@ export function appBase(): string {
   return import.meta.env.BASE_URL.replace(/\/$/, "");
 }
 
+/** Whether the site serving the app hosts respondents' rationales for them. */
+export function envHostPins(): boolean {
+  return __DEPLOYMENT__.hostPins;
+}
+
 /** One of the app's own paths as an address the outside world can follow. */
 export function appUrl(path: string): string {
   return `${location.origin}${appBase()}${path}`;
