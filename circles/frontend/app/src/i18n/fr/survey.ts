@@ -161,6 +161,9 @@ const survey: Messages = {
   combinedTitle: "Tous les cercles réunis",
   combinedHint:
     "Les réponses à ce sondage et les cercles récupérés sur d'autres sites, moyennés ensemble à raison d'une voix par cercle. Une personne présente sur plusieurs sites compte une fois pour chacun. La proposition de référence d'Intersect est exclue.",
+  combinedSurveyTitle: "Réponses au sondage CIP-179 réunies",
+  combinedSurveyHint:
+    "Uniquement les réponses à ce sondage, en moyenne, avec une voix par réponse.",
   combinedMean: "Total moyen",
   combinedMedian: "Total médian",
   combinedVoices: "Cercles comptés",

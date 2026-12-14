@@ -175,6 +175,9 @@ const survey = {
   combinedTitle: "All circles combined",
   combinedHint:
     "Responses to this survey and the circles fetched from other sites, averaged together with one voice per circle. Someone listed on several sites counts once for each. Intersect's baseline is left out.",
+  combinedSurveyTitle: "CIP-179 survey responses combined",
+  combinedSurveyHint:
+    "Only the responses to this survey, averaged with one voice per response.",
   combinedMean: "Average total",
   combinedMedian: "Median total",
   combinedVoices: "Circles counted",
