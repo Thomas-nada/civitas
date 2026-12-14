@@ -32,6 +32,7 @@ import kit from "~/ui/kit.module.css";
 import { t } from "~/i18n";
 import css from "./circles.module.css";
 import { Donut, amount, sliceColor } from "./Donut";
+import type { SurveyTab } from "./Tabs";
 import { CircleFigure } from "./Figure";
 import { ShareButton } from "./ShareButton";
 
@@ -97,7 +98,11 @@ export const CircleGallery: ParentComponent<{
   def: SurveyDefinition;
   keyStr: string;
   records: readonly ResponseRecord[];
+  /** The page's open tab; without one every part shows. */
+  tab?: SurveyTab | undefined;
 }> = (props) => {
+  const on = (tab: SurveyTab): boolean =>
+    props.tab === undefined || props.tab === tab;
   const spec = createMemo(() => circleSpec(props.def));
   const circles = createMemo(() => {
     const s = spec();
@@ -176,7 +181,7 @@ export const CircleGallery: ParentComponent<{
 
   return (
     <>
-      <Show when={combined()}>
+      <Show when={on("results") && combined()}>
         {(all) => (
           <>
             <h2 class={css.sectionTitle}>{t("survey.combinedHeading")}</h2>
@@ -200,7 +205,9 @@ export const CircleGallery: ParentComponent<{
         )}
       </Show>
       {props.children}
-      <Show when={circles().length > 0 || external().length > 0}>
+      <Show
+        when={on("circles") && (circles().length > 0 || external().length > 0)}
+      >
         <section class={css.section}>
           <h2 class={css.heading}>{t("survey.circlesTitle")}</h2>
           <p class={css.hint}>{t("survey.circlesHint")}</p>

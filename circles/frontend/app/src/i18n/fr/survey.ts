@@ -182,6 +182,11 @@ const survey: Messages = {
   circleTrackTotalNote:
     "Vous indiquez un total sans catégories. Des montants par catégorie sont la réponse préférée.",
   circleTrackToCategories: "Répondre avec des catégories",
+  tabsLabel: "Sections",
+  tabResults: "Résultats",
+  tabSurvey: "Sondage",
+  tabCircles: "Cercles",
+  tabGuide: "Guide",
   guideTitle: "Comment répondre",
   guideIntro:
     "Ce sondage s'adresse aux DReps. Choisissez la façon qui correspond à la manière dont vous détenez votre clé DRep.",
