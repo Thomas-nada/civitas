@@ -208,14 +208,6 @@ const survey = {
   incomplete:
     "More label-17 transactions exist on-chain than could be loaded, so this tally may be missing responses.",
 
-  // Informational note (shown on every results view). Tessera tallies are
-  // indicative; the survey creator interprets the outcome. Split around the
-  // bold {@link infoNoteStrong} lead.
-  infoBadge: "info",
-  infoNoteStrong: "Informational tally.",
-  infoNote:
-    "Surveys and Polls counts on-chain responses under generic CIP-179 rules. It can't apply a survey's own validity rules, allow-lists, or custom weighting (quadratic, caps, …). Interpreting the result is the survey creator's job.",
-
   // Final results (artifact view): weighting switch + exports
   /** Segmented-switch label preceding the two weighting options. */
   weightingLabel: "Weighting",
@@ -246,10 +238,6 @@ const survey = {
 
   // Role filter
   roleFilterLabel: "Tally by role",
-
-  /** Footer under the tally; {n} is the counted response total. */
-  tallyFootnote:
-    "tally derived independently from on-chain data · {n} responses counted",
 
   // Sealed results states (SealedStateNotice)
   sealedCancelledTitle: "This survey was cancelled",
@@ -300,7 +288,6 @@ const survey = {
   retry: "Retry",
 
   // Reporting, and what this website hides
-  report: "Report this survey",
   reportResponse: "Report",
   reportResponseTitle: "Report this response",
   hiddenResponsesOne:

@@ -187,11 +187,6 @@ const survey: Messages = {
 
   // Note informative (affichée sur chaque vue de résultats). Les décomptes de
   // Tessera sont indicatifs ; le créateur du sondage interprète le résultat.
-  infoBadge: "info",
-  infoNoteStrong: "Décompte informatif.",
-  infoNote:
-    "Surveys and Polls comptabilise les réponses on-chain selon les règles génériques de CIP-179. Il ne peut pas appliquer les règles de validité propres à un sondage, ses listes d'autorisation ou une pondération personnalisée (quadratique, plafonds, …). L'interprétation du résultat revient au créateur du sondage.",
-
   // Résultats finaux (vue artefact) : sélecteur de pondération + exports
   weightingLabel: "Pondération",
   weightingChain: "Pondéré par la chaîne",
@@ -212,9 +207,6 @@ const survey: Messages = {
 
   // Role filter
   roleFilterLabel: "Décompte par rôle",
-
-  tallyFootnote:
-    "décompte calculé indépendamment à partir des données on-chain · {n} réponses comptées",
 
   // Sealed results states
   sealedCancelledTitle: "Ce sondage a été annulé",
@@ -258,7 +250,6 @@ const survey: Messages = {
   retry: "Réessayer",
 
   // Signalement, et ce que ce site masque
-  report: "Signaler ce sondage",
   reportResponse: "Signaler",
   reportResponseTitle: "Signaler cette réponse",
   hiddenResponsesOne:

@@ -49,7 +49,6 @@ import { PublishLocked, QueuedNote } from "~/ui/components/CartDrawer";
 import type { Action } from "~/wallet/action";
 import { t, n } from "~/i18n";
 import { usePageTitle } from "~/ui/pageTitle";
-import { reportHref, reportedUrl } from "~/ui/report";
 import kit from "~/ui/kit.module.css";
 import css from "./Survey.module.css";
 
@@ -300,14 +299,6 @@ export const Survey: Component = () => {
                 verdicts={verdicts()}
                 nowUnix={now()}
               />
-            </Show>
-
-            <Show when={indexed()}>
-              <p class={css.report}>
-                <a class={kit.link} href={reportHref(reportedUrl(key()))}>
-                  {t("survey.report")}
-                </a>
-              </p>
             </Show>
           </>
         )}

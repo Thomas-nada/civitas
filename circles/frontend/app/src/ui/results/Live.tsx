@@ -33,7 +33,6 @@ import { SegmentedToggle } from "~/ui/components/SegmentedToggle";
 import { downloadCsv } from "~/util/download";
 import { t, n } from "~/i18n";
 import { responsesCsv, type CsvEntry } from "./export";
-import { InfoNote } from "./Card";
 import { QuestionResult, metaFor } from "./Question";
 import {
   ExclusionPanel,
@@ -194,9 +193,6 @@ export const LiveResults: Component<{
         />
       </Show>
 
-      {/* informational note — these raw counts are indicative, not a verdict */}
-      <InfoNote />
-
       {/* role picker — one role at a time, no combined tally across roles */}
       <Show when={roles().length > 0}>
         <div class={css.roleFilterRow}>
@@ -245,10 +241,6 @@ export const LiveResults: Component<{
         keyStr={props.keyStr}
         records={filteredRecords()}
       />
-
-      <p class={css.tallyFootnote}>
-        {t("survey.tallyFootnote", { n: n(publicResponses().length) })}
-      </p>
     </>
   );
 };
