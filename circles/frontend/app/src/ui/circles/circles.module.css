@@ -173,6 +173,16 @@
   font-size: 13px;
 }
 
+.limitsProblem {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--r-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+}
+
 .combinedTotals {
   display: flex;
   flex-wrap: wrap;
