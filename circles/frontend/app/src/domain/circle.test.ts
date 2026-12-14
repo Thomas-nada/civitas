@@ -3,6 +3,7 @@ import type { AnswerItem, SurveyDefinition } from "cip-179";
 import { initDraft } from "cardano-tessera-respond-core";
 
 import {
+  circleOfAmounts,
   circleOfAnswers,
   circleOfDrafts,
   circleOfExternal,
@@ -166,5 +167,26 @@ describe("trackOf", () => {
     expect(
       trackOf(tracks, [{ ...drafts[0]!, skipped: true }, drafts[1]!]),
     ).toBe("total");
+  });
+});
+
+describe("circleOfAmounts", () => {
+  const spec = circleSpec(def)!;
+
+  it("reads a link's amounts in option order", () => {
+    const circle = circleOfAmounts(spec, [10, 0, 30], false)!;
+    expect(circle.total).toBe(40);
+    expect(circle.slices.map((s) => [s.label, s.value])).toEqual([
+      ["C", 30],
+      ["A", 10],
+      ["B", 0],
+    ]);
+  });
+
+  it("reads a bare total", () => {
+    expect(circleOfAmounts(spec, [300], true)).toEqual({
+      slices: [],
+      total: 300,
+    });
   });
 });

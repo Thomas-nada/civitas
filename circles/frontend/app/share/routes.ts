@@ -1,7 +1,8 @@
 /**
  * The addresses the app needs a server for, as plain Node handlers so
  * the Vite servers and a host site's own server answer them alike:
- * `<base>/share/<survey key>?v=…` is a share link's preview page,
+ * `<base>/share/<survey key>?v=…` is a share link's preview page, which
+ * sends a person on to that circle's page in the app,
  * `<base>/share/<survey key>.png?v=…` its image,
  * `<base>/external-circles.json` the circles other sites have collected,
  * fetched here because not all of them allow a cross-origin read, and
@@ -226,7 +227,7 @@ async function share(
       title: TITLE,
       description: DESCRIPTION,
       imageUrl: `${site}/share/${path}.png${url.search}`,
-      surveyUrl: `${site}/survey/${path}`,
+      circleUrl: `${site}/survey/${path}/circle${url.search}`,
     }),
   );
 }

@@ -56,7 +56,9 @@ export const Header: Component = () => (
       </Show>
       <div class={css.actions}>
         <CartBadge />
-        <SettingsMenu />
+        <Show when={!focusSurvey()}>
+          <SettingsMenu />
+        </Show>
         <WalletMenu />
       </div>
     </div>

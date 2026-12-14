@@ -133,6 +133,24 @@ export function circleOfExternal(
   };
 }
 
+/**
+ * The circle a share link's amounts draw: one per option in option order, or
+ * a single bare total.
+ */
+export function circleOfAmounts(
+  spec: CircleSpec,
+  amounts: readonly number[],
+  bare: boolean,
+): Circle | null {
+  return bare
+    ? build(spec, null, BigInt(amounts[0] ?? 0))
+    : build(
+        spec,
+        amounts.map((value, option) => [option, BigInt(value)] as const),
+        null,
+      );
+}
+
 /** The two ways to answer a survey that asks for a split or a bare total. */
 export type Track = "categories" | "total";
 

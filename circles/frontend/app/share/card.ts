@@ -131,13 +131,14 @@ export function sharePage(p: {
   title: string;
   description: string;
   imageUrl: string;
-  surveyUrl: string;
+  /** Where a person following the link lands: the circle's own page. */
+  circleUrl: string;
 }): string {
-  const [title, description, image, survey] = [
+  const [title, description, image, circle] = [
     p.title,
     p.description,
     p.imageUrl,
-    p.surveyUrl,
+    p.circleUrl,
   ].map(escape);
   return `<!doctype html>
 <html lang="en">
@@ -154,9 +155,9 @@ export function sharePage(p: {
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${description}">
 <meta name="twitter:image" content="${image}">
-<meta http-equiv="refresh" content="0; url=${survey}">
+<meta http-equiv="refresh" content="0; url=${circle}">
 </head>
-<body><a href="${survey}">${title}</a></body>
+<body><a href="${circle}">${title}</a></body>
 </html>
 `;
 }
