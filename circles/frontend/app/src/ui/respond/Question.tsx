@@ -33,8 +33,22 @@ const bodyClasses = body as BodyClasses;
 const bodiesI18n: I18n = { t, n, d };
 
 /** The contexts respond-ui's components read from, around the whole screen. */
-export const RespondContexts: ParentComponent = (props) => (
-  <I18nContext.Provider value={() => bodiesI18n}>
+/** The form's wording with each question's chip reading as an option. */
+const optionsI18n: I18n = {
+  ...bodiesI18n,
+  t: (key, params) =>
+    key === "respond.questionChip"
+      ? t("survey.circleOptionChip", params)
+      : t(key, params),
+};
+
+export const RespondContexts: ParentComponent<{
+  /** The questions are ways to answer, so each is labelled an option. */
+  options?: boolean;
+}> = (props) => (
+  <I18nContext.Provider
+    value={() => (props.options ? optionsI18n : bodiesI18n)}
+  >
     <ClassesContext.Provider value={bodyClasses}>
       {props.children}
     </ClassesContext.Provider>
@@ -48,6 +62,10 @@ export const QuestionList: Component<{
   prompts: HTMLElement[];
   onChange: (index: number, value: DraftValue) => void;
   onSkip: (index: number, skipped: boolean) => void;
+  /** Whether the questions offer Skip; they do unless false. */
+  skippable?: boolean;
+  /** What a number typed into question `index`'s grid counts. */
+  unit?: (index: number) => string | undefined;
   onSeen: (index: number) => void;
   /** Takes focus past the last question, as a skip or Enter there moves on. */
   pastLast: () => void;
@@ -80,6 +98,8 @@ export const QuestionList: Component<{
               draft={props.drafts[i()]}
               onChange={(v) => props.onChange(i(), v)}
               onSkip={(sk) => props.onSkip(i(), sk)}
+              skippable={props.skippable}
+              unit={props.unit?.(i())}
               onNext={() => next(i())}
               onPrev={() => prev(i())}
               promptRef={(el) => (props.prompts[i()] = el)}

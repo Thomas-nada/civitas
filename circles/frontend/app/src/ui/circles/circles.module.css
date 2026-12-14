@@ -240,26 +240,49 @@
   background: var(--sunken);
 }
 
-.tracks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  margin-top: 10px;
+.trackSwitch {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 13px;
 }
-.trackButton {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 4px;
-  padding: 14px 16px;
-  text-align: left;
+.trackLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
-.trackLabel {
-  font-size: 15px;
+.guide {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+}
+.guide details {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.guide summary {
+  cursor: pointer;
   font-weight: 600;
 }
-.trackHint {
+.guide ol {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.guideNote {
+  margin: 12px 0 0;
+  color: var(--muted);
   font-size: 13px;
-  font-weight: 400;
-  opacity: 0.8;
+}
+.sectionTitle {
+  margin: 34px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-family: var(--display);
+  font-size: 20px;
 }

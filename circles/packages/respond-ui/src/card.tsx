@@ -31,6 +31,10 @@ export const QuestionCard: Component<{
   hiddenSchemas?: readonly string[] | undefined;
   /** A multi-select's None box label, in place of the catalog's. */
   noneLabel?: string | undefined;
+  /** What a number typed into a rating grid counts. */
+  unit?: string | undefined;
+  /** Offers the Skip toggle on an optional question; on unless false. */
+  skippable?: boolean | undefined;
   /** Letters, digits, Enter and Shift+Enter; on unless false. */
   shortcuts?: boolean | undefined;
   onChange: (v: DraftValue) => void;
@@ -103,7 +107,7 @@ export const QuestionCard: Component<{
             <span class={cls.qRequired}>{i18n.t("respond.required")}</span>
           </Show>
         </div>
-        <Show when={!props.q.required}>
+        <Show when={!props.q.required && props.skippable !== false}>
           <button
             onClick={() => {
               const skip = !skipped();
@@ -141,6 +145,7 @@ export const QuestionCard: Component<{
               labelId={promptId}
               maxTextBytes={props.maxTextBytes}
               hideSchema={hideSchema()}
+              unit={props.unit}
               noneLabel={props.noneLabel}
               shortcuts={(handler) => (bodyKeys = handler)}
               onChange={props.onChange}

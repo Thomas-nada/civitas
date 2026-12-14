@@ -17,7 +17,7 @@ import { useApp } from "~/state";
 import { IPFS_PROVIDERS } from "~/enrichment/providers";
 import { Disclosure } from "~/ui/components/Disclosure";
 import { SegmentedToggle } from "~/ui/components/SegmentedToggle";
-import { t } from "~/i18n";
+import { n, t } from "~/i18n";
 import kit from "~/ui/kit.module.css";
 import body from "./body.module.css";
 import css from "./respond.module.css";
@@ -257,12 +257,18 @@ export const RationaleSection: Component<{ r: Rationale }> = (props) => (
           <span class={kit.fieldLabel}>{t("respond.ratWriteLabel")}</span>
           <textarea
             value={props.r.text()}
-            rows={4}
+            rows={8}
             maxLength={RATIONALE_MAX}
             placeholder={t("respond.ratWritePlaceholder")}
             onInput={(e) => props.r.setText(e.currentTarget.value)}
             class={kit.field}
           />
+          <span class={body.ratCount} aria-live="off">
+            {t("respond.ratCount", {
+              used: n(props.r.text().length),
+              max: n(RATIONALE_MAX),
+            })}
+          </span>
         </label>
         <Show
           when={props.r.hasPinning()}

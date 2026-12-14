@@ -1,4 +1,5 @@
 import {
+  batch,
   Show,
   createEffect,
   createMemo,
@@ -207,6 +208,10 @@ export const Respond: Component = () => {
     const spec = def && circleSpec(def);
     return def && spec ? circleTracks(def, spec) : null;
   });
+  const amountsIndex = (): number | undefined => {
+    const def = definition();
+    return (def && circleSpec(def))?.amounts;
+  };
   const amountsLimits = createMemo(() => {
     const def = definition();
     const spec = def && circleSpec(def);
@@ -216,12 +221,24 @@ export const Respond: Component = () => {
     const all = tracks();
     return all && trackOf(all, draft.drafts);
   };
-  const pickTrack = (picked: Track): void => {
+  const setTrack = (picked: Track): void => {
     const all = tracks()!;
-    draft.setSkipped(all[picked], false);
-    draft.setSkipped(all[picked === "total" ? "categories" : "total"], true);
-    focusPrompt(prompts[all[picked]]);
+    // One change: between the two the form would be on no track at all.
+    batch(() => {
+      draft.setSkipped(all[picked], false);
+      draft.setSkipped(all[picked === "total" ? "categories" : "total"], true);
+    });
   };
+  const pickTrack = (picked: Track): void => {
+    setTrack(picked);
+    focusPrompt(prompts[tracks()![picked]]);
+  };
+  // Categories is the answer the survey is after, so a form nobody has
+  // steered yet opens on it.
+  createEffect(() => {
+    if (tracks() && track() === null && draft.drafts.length > 0)
+      setTrack("categories");
+  });
 
   /** Why submitting is impossible right now, if it is. */
   const submitBlocked = (): string | undefined => {
@@ -242,7 +259,7 @@ export const Respond: Component = () => {
   };
 
   return (
-    <RespondContexts>
+    <RespondContexts options={tracks() !== null}>
       <main class={css.main}>
         <A href={`/survey/${encodeURIComponent(key())}`} class={kit.back}>
           {t("respond.backToResults")}
@@ -350,7 +367,10 @@ export const Respond: Component = () => {
                 </Show>
 
                 <Show when={tracks()}>
-                  <TrackChoice track={track()} onPick={pickTrack} />
+                  <TrackChoice
+                    track={track() ?? "categories"}
+                    onPick={pickTrack}
+                  />
                 </Show>
                 <QuestionList
                   shown={(i) => {
@@ -363,6 +383,10 @@ export const Respond: Component = () => {
                   prompts={prompts}
                   onChange={draft.setValue}
                   onSkip={draft.setSkipped}
+                  skippable={!tracks()}
+                  unit={(i) =>
+                    i === amountsIndex() ? t("survey.circleUnit") : undefined
+                  }
                   onSeen={draft.markSeen}
                   pastLast={finish.pastLast}
                 />

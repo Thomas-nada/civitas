@@ -527,6 +527,8 @@ const RatingBody: Component<{
   q: Extract<Question, { type: "rating" }>;
   v: Extract<DraftValue, { type: "rating" }>;
   labelId: string;
+  /** What a typed number counts, written after each number box. */
+  unit?: string | undefined;
   shortcuts: (handler: ShortcutHandler) => void;
   onChange: (v: DraftValue) => void;
 }> = (props) => {
@@ -581,25 +583,30 @@ const RatingBody: Component<{
               <Show
                 when={levels}
                 fallback={
-                  <input
-                    type="number"
-                    aria-labelledby={itemId}
-                    aria-required={itemRequired()}
-                    value={props.v.ratings[optIdx]?.toString() ?? ""}
-                    onInput={(e) => {
-                      const raw = e.currentTarget.value.trim();
-                      if (raw === "") {
-                        setRating(optIdx, null); // emptied → unrated
-                        return;
-                      }
-                      try {
-                        setRating(optIdx, BigInt(raw));
-                      } catch {
-                        /* ignore */
-                      }
-                    }}
-                    class={cls.ratingNumberInput}
-                  />
+                  <>
+                    <input
+                      type="number"
+                      aria-labelledby={itemId}
+                      aria-required={itemRequired()}
+                      value={props.v.ratings[optIdx]?.toString() ?? ""}
+                      onInput={(e) => {
+                        const raw = e.currentTarget.value.trim();
+                        if (raw === "") {
+                          setRating(optIdx, null); // emptied → unrated
+                          return;
+                        }
+                        try {
+                          setRating(optIdx, BigInt(raw));
+                        } catch {
+                          /* ignore */
+                        }
+                      }}
+                      class={cls.ratingNumberInput}
+                    />
+                    <Show when={props.unit}>
+                      <span class={cls.ratingUnit}>{props.unit}</span>
+                    </Show>
+                  </>
                 }
               >
                 {/* Takes the focus Safari gives no clicked level, so its
@@ -747,6 +754,8 @@ export const QuestionBody: Component<{
   hideSchema?: boolean;
   /** A multi-select's None box label, in place of the catalog's. */
   noneLabel?: string | undefined;
+  /** What a number typed into a rating grid counts. */
+  unit?: string | undefined;
   /** Receives the body's shortcut handler, if it has keys. */
   shortcuts: (handler: ShortcutHandler) => void;
   onChange: (v: DraftValue) => void;
@@ -813,6 +822,7 @@ export const QuestionBody: Component<{
         <RatingBody
           q={props.q as Q<"rating">}
           v={value() as V<"rating">}
+          unit={props.unit}
           shortcuts={props.shortcuts}
           labelId={props.labelId}
           onChange={props.onChange}

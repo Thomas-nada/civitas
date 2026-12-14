@@ -150,12 +150,6 @@ const survey: Messages = {
     "Recueillis par ce site à partir de publications sur X, et repris ici tels qu'il les publie. Ce ne sont pas des réponses à ce sondage. Une catégorie absente de ce sondage est dessinée en gris ; un anneau vide est une publication sans chiffres.",
   circleExternalPost: "Publication source",
   circleExternalNoNumbers: "Pas encore de chiffres",
-  circleTrackPrompt: "Comment souhaitez-vous répondre ?",
-  circleTrackCategories: "Avec des catégories",
-  circleTrackCategoriesHint:
-    "Un montant par catégorie ; votre total est leur somme.",
-  circleTrackTotal: "Total seul",
-  circleTrackTotalHint: "Un seul total, sans catégories.",
   circleDetailTitle: "Cercle NCL",
   circleDetailBack: "Tous les cercles",
   circleDetailMissing: "Ce cercle est introuvable.",
@@ -175,6 +169,40 @@ const survey: Messages = {
   circleLimits: "Chaque catégorie accepte de {min} à {max} ada.",
   circleLimitsOutside:
     "Chaque catégorie accepte de {min} à {max} ada. Hors limites : {options}. La réponse ne peut pas être soumise tant qu'elles ne sont pas modifiées.",
+  focusTallyTitle: "Sondage NCL CIP-179",
+  circlesOthersTitle: "Autres cercles que nous prenons en compte",
+  circleUnit: "millions d'ada",
+  circleOptionChip: "Option {n}",
+  circleTrackCategoriesNote: "Vous préférez ne pas utiliser de catégories ?",
+  circleTrackToTotal: "Indiquer seulement un total",
+  circleTrackTotalNote:
+    "Vous indiquez un total sans catégories. Des montants par catégorie sont la réponse préférée.",
+  circleTrackToCategories: "Répondre avec des catégories",
+  guideTitle: "Comment répondre",
+  guideIntro:
+    "Ce sondage s'adresse aux DReps. Choisissez la façon qui correspond à la manière dont vous détenez votre clé DRep.",
+  guideWalletTitle: "Avec un portefeuille de navigateur",
+  guideWallet1:
+    "Cliquez sur Connecter un portefeuille en haut et choisissez celui qui détient votre clé DRep.",
+  guideWallet2: "Cliquez sur Répondre à ce sondage.",
+  guideAnswer:
+    "Saisissez un montant en millions d'ada pour chaque catégorie (0 écarte une catégorie), et ajoutez une justification si vous le souhaitez.",
+  guideWallet4:
+    "Cliquez sur Signer et soumettre, puis approuvez la transaction dans votre portefeuille.",
+  guideCliTitle: "Avec des clés en ligne de commande",
+  guideCli1:
+    "Cliquez sur Répondre à ce sondage, ignorez Connecter un portefeuille et saisissez votre identifiant DRep dans le cadre en dessous.",
+  guideCli3:
+    "Cliquez sur Créer le fichier pour cardano-cli, puis téléchargez response.json et copiez les commandes.",
+  guideCli4:
+    "Sur la machine qui détient vos clés, indiquez l'UTxO et l'adresse qui paient les frais, exécutez les trois commandes et signez avec vos clés de paiement et de DRep.",
+  guideScriptTitle: "En tant que DRep à script",
+  guideScript3:
+    "Cliquez sur Créer le fichier pour cardano-cli, puis téléchargez response.json et copiez les commandes. Elles comportent une première étape supplémentaire : envoyer un peu d'ada à l'adresse de votre script.",
+  guideScript4:
+    "Exécutez les commandes avec le script natif de votre DRep enregistré sous drep.script, en signant avec les clés que le script exige.",
+  guideAfter:
+    "Seules les réponses inscrites sur la chaîne comptent. La vôtre apparaît ici quelques minutes après la confirmation de la transaction, et une nouvelle réponse la remplace.",
   circleMine: "Mon cercle",
   circleMineEmpty: "Saisissez vos montants pour tracer votre cercle.",
   circleTotalOnly: "Un total sans répartition.",
@@ -194,7 +222,6 @@ const survey: Messages = {
     "Ouvrir le document de justification du votant dans un nouvel onglet (non vérifié par hash)",
   responseRationale: "justification",
   responseSealed: "(scellée, pas encore révélée)",
-  responseAnswerQ: "Q{n}",
 
   // Results body — counted/excluded/export
   counted: "{n} comptée(s)",

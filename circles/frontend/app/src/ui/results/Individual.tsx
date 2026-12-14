@@ -12,6 +12,7 @@ import { roleColors, roleLabel, safeExternalHref } from "~/ui/format";
 import { TxLink } from "~/ui/components/TxLink";
 import { reportHref, reportedUrl } from "~/ui/report";
 import { t, n } from "~/i18n";
+import { questionChip } from "~/ui/circles/label";
 import kit from "~/ui/kit.module.css";
 import css from "./results.module.css";
 
@@ -149,7 +150,7 @@ const ResponseCard: Component<{
                 return (
                   <div class={css.responseAnswer}>
                     <span class={css.responseAnswerQ}>
-                      {t("survey.responseAnswerQ", { n: a.questionIndex + 1 })}
+                      {questionChip(props.def, a.questionIndex)}
                     </span>
                     <div class={css.responseAnswerMain}>
                       <div class={css.responseAnswerPrompt}>

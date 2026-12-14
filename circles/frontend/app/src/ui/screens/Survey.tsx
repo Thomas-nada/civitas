@@ -27,6 +27,7 @@ import type { TallyArtifact } from "cip-179/tally";
 import { SurveyUnavailableError } from "cardano-tessera-client";
 
 import { focusSurvey } from "~/brand";
+import { Guide } from "~/ui/circles/Guide";
 import { useApp } from "~/state";
 import { computeAlignment } from "~/domain/anchorLink";
 import { finalityNotice, type FinalityNotice } from "~/domain/finalityNotice";
@@ -267,6 +268,10 @@ export const Survey: Component = () => {
                   </A>
                 )}
               </div>
+            </Show>
+
+            <Show when={focusSurvey()}>
+              <Guide />
             </Show>
 
             {/* Cancelling proves the owner credential with a signature, so a

@@ -408,7 +408,8 @@ async function pinRationale(
   const from = req.headers.origin;
   if (from && from !== origin(req))
     return json(res, 403, { error: "Not from this site." });
-  const text = await bodyOf(req, 64 * 1024);
+  // Room for the longest rationale with every character escaped.
+  const text = await bodyOf(req, 256 * 1024);
   const sent = ((): { specVersion?: unknown; comment?: unknown } => {
     try {
       const parsed: unknown = text === null ? null : JSON.parse(text);

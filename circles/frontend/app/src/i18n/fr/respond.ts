@@ -108,6 +108,7 @@ const respond: Messages = {
   ratHashPlaceholder: "64 caractères hexadécimaux",
   ratManualHint:
     "Hébergez le document vous-même ; le hash le rend infalsifiable.",
+  ratCount: "{used} / {max} caractères",
   ratWriteLabel: "Justification",
   ratWritePlaceholder: "Pourquoi vous avez répondu ainsi…",
   ratNoPinningBefore:

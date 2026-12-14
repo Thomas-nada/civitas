@@ -164,12 +164,6 @@ const survey = {
     "Collected by that site from posts on X, and copied here as it publishes them. These are not responses to this survey. A category this survey does not have is drawn in grey; an empty ring is a post without figures.",
   circleExternalPost: "Source post",
   circleExternalNoNumbers: "No numbers yet",
-  circleTrackPrompt: "How do you want to answer?",
-  circleTrackCategories: "With categories",
-  circleTrackCategoriesHint:
-    "An amount for each category; your total is their sum.",
-  circleTrackTotal: "Total only",
-  circleTrackTotalHint: "One total, without categories.",
   circleDetailTitle: "NCL Circle",
   circleDetailBack: "All circles",
   circleDetailMissing: "This circle could not be found.",
@@ -189,6 +183,40 @@ const survey = {
   circleLimits: "Each category takes {min} to {max} ada.",
   circleLimitsOutside:
     "Each category takes {min} to {max} ada. Outside that: {options}. The response cannot be submitted until these are changed.",
+  focusTallyTitle: "CIP-179 NCL survey",
+  circlesOthersTitle: "Other circles we are considering",
+  circleUnit: "million ada",
+  circleOptionChip: "Option {n}",
+  circleTrackCategoriesNote: "Prefer not to use categories?",
+  circleTrackToTotal: "Share a total only",
+  circleTrackTotalNote:
+    "You are sharing a total without categories. Amounts per category are the preferred answer.",
+  circleTrackToCategories: "Answer with categories",
+  guideTitle: "How to respond",
+  guideIntro:
+    "This survey is for DReps. Pick the way that matches how you hold your DRep key.",
+  guideWalletTitle: "With a browser wallet",
+  guideWallet1:
+    "Press Connect wallet at the top and choose the wallet that holds your DRep key.",
+  guideWallet2: "Press Respond to this survey.",
+  guideAnswer:
+    "Enter an amount in million ada for every category (0 drops a category), and add a rationale if you like.",
+  guideWallet4:
+    "Press Sign & submit and approve the transaction in your wallet.",
+  guideCliTitle: "With keys on the command line",
+  guideCli1:
+    "Press Respond to this survey, skip Connect wallet, and enter your DRep ID in the box below it.",
+  guideCli3:
+    "Press Create file for cardano-cli, then download response.json and copy the commands.",
+  guideCli4:
+    "On the machine with your keys, fill in the fee-paying UTxO and address, run the three commands, and sign with your payment and DRep keys.",
+  guideScriptTitle: "As a script DRep",
+  guideScript3:
+    "Press Create file for cardano-cli, then download response.json and copy the commands. They include one extra first step: sending a little ada to your script's own address.",
+  guideScript4:
+    "Run the commands with your DRep's native script saved as drep.script, signing with the keys the script requires.",
+  guideAfter:
+    "Only responses that reach the chain count. Yours appears here a few minutes after the transaction confirms, and answering again replaces it.",
   circleMine: "My circle",
   circleMineEmpty: "Enter your amounts to draw your circle.",
   circleTotalOnly: "A total without a split.",
@@ -213,8 +241,6 @@ const survey = {
     "Open the voter's rationale document in a new tab (not hash-verified)",
   responseRationale: "rationale",
   responseSealed: "(sealed, not yet revealed)",
-  /** Per-answer question chip: "Q{n}"; {n} is 1-based (data). */
-  responseAnswerQ: "Q{n}",
 
   // Results body — counted/excluded/export
   /** "{n} counted" pill. */

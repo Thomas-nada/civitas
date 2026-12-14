@@ -53,7 +53,8 @@ function suffixOf(v: QuestionView, q: Question): string | undefined {
 
 export const QuestionResult: Component<{
   q: Question | undefined;
-  index: number;
+  /** The question's short label, shown as a chip. */
+  label: string;
   results: QuestionResults;
   /** Counted responders in this role — answered plus abstained. */
   responderCount: number;
@@ -90,7 +91,7 @@ export const QuestionResult: Component<{
       };
       return (
         <ResultCard
-          qLabel={t("survey.qLabel", { n: props.index + 1 })}
+          qLabel={props.label}
           typeLabel={typeLabel(q.type, suffixOf(v, q))}
           prompt={q.prompt}
           level={props.level}
