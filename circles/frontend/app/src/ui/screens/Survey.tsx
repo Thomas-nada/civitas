@@ -27,6 +27,7 @@ import type { TallyArtifact } from "cip-179/tally";
 import { SurveyUnavailableError } from "cardano-tessera-client";
 
 import { focusSurvey } from "~/brand";
+import { hasTracks } from "~/domain/circle";
 import { Guide } from "~/ui/circles/Guide";
 import { SurveyTabs, useSurveyTab } from "~/ui/circles/Tabs";
 import { useApp } from "~/state";
@@ -689,11 +690,14 @@ const Header: Component<{
 
       <div class={css.summary}>
         <div class={css.summaryMeta}>
-          <SummaryItem label={t("survey.summaryQuestions")}>
-            <span class={css.summaryValue}>
-              {n(props.def.questions.length)}
-            </span>
-          </SummaryItem>
+          {/* Two ways to answer are not two questions. */}
+          <Show when={!hasTracks(props.def)}>
+            <SummaryItem label={t("survey.summaryQuestions")}>
+              <span class={css.summaryValue}>
+                {n(props.def.questions.length)}
+              </span>
+            </SummaryItem>
+          </Show>
           <Show when={props.def.eligibleRoles.length > 0}>
             <SummaryItem label={t("survey.summaryEligible")}>
               <RoleChips roles={props.def.eligibleRoles} />
