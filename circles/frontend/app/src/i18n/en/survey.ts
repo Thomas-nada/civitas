@@ -178,6 +178,14 @@ const survey = {
   circleRationaleUnread:
     "The rationale could not be read or does not match its hash.",
   circleRationaleOpen: "Open the document",
+  combinedTitle: "All circles combined",
+  combinedHint:
+    "Responses to this survey and the circles fetched from other sites, averaged together with one voice per circle. Someone listed on several sites counts once for each. Intersect's baseline is left out.",
+  combinedMean: "Average total",
+  combinedMedian: "Median total",
+  combinedVoices: "Circles counted",
+  combinedSplit:
+    "Average amount per category, over the {count} circles that use this survey's categories. A circle with categories of its own counts toward the totals only.",
   circleMine: "My circle",
   circleMineEmpty: "Enter your amounts to draw your circle.",
   circleTotalOnly: "A total without a split.",

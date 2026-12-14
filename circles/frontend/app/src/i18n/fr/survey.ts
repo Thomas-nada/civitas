@@ -164,6 +164,14 @@ const survey: Messages = {
   circleRationaleUnread:
     "La justification est illisible ou ne correspond pas à son hash.",
   circleRationaleOpen: "Ouvrir le document",
+  combinedTitle: "Tous les cercles réunis",
+  combinedHint:
+    "Les réponses à ce sondage et les cercles récupérés sur d'autres sites, moyennés ensemble à raison d'une voix par cercle. Une personne présente sur plusieurs sites compte une fois pour chacun. La proposition de référence d'Intersect est exclue.",
+  combinedMean: "Total moyen",
+  combinedMedian: "Total médian",
+  combinedVoices: "Cercles comptés",
+  combinedSplit:
+    "Montant moyen par catégorie, sur les {count} cercles qui utilisent les catégories de ce sondage. Un cercle aux catégories propres ne compte que dans les totaux.",
   circleMine: "Mon cercle",
   circleMineEmpty: "Saisissez vos montants pour tracer votre cercle.",
   circleTotalOnly: "Un total sans répartition.",

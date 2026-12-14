@@ -6,7 +6,6 @@
 
 import { Show, createSignal, type Component } from "solid-js";
 import type { Credential, SurveyResponse } from "cip-179";
-import { bytesToHex } from "cip-179/domain";
 import { Notice } from "cardano-tessera-respond-ui";
 
 import type { Network } from "~/config";
@@ -28,13 +27,9 @@ export const CliDrepEntry: Component<{
   const [problem, setProblem] = createSignal<string | null>(null);
   const enter = (e: Event): void => {
     e.preventDefault();
-    const parsed = parseDrepId(text());
-    if (parsed.ok) return props.onDrep(parsed.credential);
-    setProblem(
-      parsed.why === "script"
-        ? t("respond.cliDrepScript")
-        : t("respond.cliDrepBad"),
-    );
+    const credential = parseDrepId(text());
+    if (credential) props.onDrep(credential);
+    else setProblem(t("respond.cliDrepBad"));
   };
   return (
     <form class={css.entry} onSubmit={enter}>
@@ -74,15 +69,8 @@ export const CliPanel: Component<{
   onEdit: () => void;
 }> = (props) => {
   const metadata = () => cliMetadata(props.response);
-  const commands = () =>
-    cliCommands(
-      props.network,
-      bytesToHex(
-        props.response.credential.type === "key"
-          ? props.response.credential.keyHash
-          : props.response.credential.scriptHash,
-      ),
-    );
+  const commands = () => cliCommands(props.network, props.response.credential);
+  const byScript = () => props.response.credential.type === "script";
   const download = (): void => {
     const url = URL.createObjectURL(
       new Blob([metadata()], { type: "application/json" }),
@@ -98,7 +86,11 @@ export const CliPanel: Component<{
       <Notice
         tone="muted"
         title={t("respond.cliReadyTitle")}
-        body={t("respond.cliReadyBody")}
+        body={
+          byScript()
+            ? t("respond.cliReadyBodyScript")
+            : t("respond.cliReadyBody")
+        }
       />
       <h2 class={css.title}>{t("respond.cliStepFile")}</h2>
       <div class={css.actions}>
@@ -108,7 +100,9 @@ export const CliPanel: Component<{
         <CopyButton text={metadata()} label={t("respond.cliCopyFile")} />
       </div>
       <h2 class={css.title}>{t("respond.cliStepRun")}</h2>
-      <p class={css.text}>{t("respond.cliRunHint")}</p>
+      <p class={css.text}>
+        {byScript() ? t("respond.cliRunHintScript") : t("respond.cliRunHint")}
+      </p>
       <pre class={css.code}>{commands()}</pre>
       <div class={css.actions}>
         <CopyButton text={commands()} label={t("respond.cliCopyCommands")} />

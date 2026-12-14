@@ -50,14 +50,12 @@ const respond: Messages = {
 
   // --- Connect prompt ------------------------------------------------------
   pageTitle: "Répondre : {title}",
-  cliTitle: "DRep avec des clés en ligne de commande ?",
+  cliTitle: "DRep avec des clés en ligne de commande, ou DRep à script ?",
   cliIntro:
     "Répondez ici sans portefeuille : saisissez votre identifiant DRep, remplissez le sondage, et vous obtenez un fichier de métadonnées et les commandes cardano-cli pour le signer et le soumettre vous-même. Vos clés ne quittent jamais votre machine.",
   cliDrepLabel: "Identifiant DRep",
   cliDrepBad:
     "Ce n'est pas un identifiant DRep. Collez-le sous la forme drep1… ou le hash de clé de 56 caractères.",
-  cliDrepScript:
-    "C'est un DRep à script. Seuls les DReps à clé peuvent répondre ainsi.",
   cliContinue: "Répondre sans portefeuille",
   cliCreate: "Créer le fichier pour cardano-cli",
   cliReadyTitle: "Votre réponse est prête à être signée",
@@ -73,6 +71,10 @@ const respond: Messages = {
   cliEdit: "Modifier les réponses",
   cliAfter:
     "Une fois la transaction confirmée, votre cercle apparaît sur la page du sondage en quelques minutes.",
+  cliReadyBodyScript:
+    "Rien n'a encore été soumis. Elle compte une fois la transaction ci-dessous sur la chaîne, portant le script natif de votre DRep et signée par suffisamment de ses clés.",
+  cliRunHintScript:
+    "Un DRep à script se prouve par la présence de son script natif dans la transaction. cardano-cli n'attache qu'un script utilisé par la transaction : envoyez d'abord un peu d'ada à l'adresse du script (la première commande l'écrit dans un fichier), puis dépensez cette sortie comme <SCRIPT_TX_IN>. Enregistrez le script natif de votre DRep sous drep.script. Répétez --required-signer-hash et --signing-key-file pour chaque clé exigée par le script, et donnez à <SIGNATURES> ce nombre plus un pour la clé de paiement. <TX_IN> et <PAYMENT_ADDRESS> paient les frais. Un DRep à script Plutus ne peut pas répondre ainsi.",
   connectTitle: "Connectez un portefeuille pour répondre",
   connectBody:
     "Utilisez le bouton « Connecter un portefeuille » dans l'en-tête. L'éligibilité est vérifiée par rapport aux identifiants de votre portefeuille. Vous pouvez lire le sondage et ses résultats sans vous connecter.",

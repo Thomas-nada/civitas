@@ -8,10 +8,8 @@ const HASH = Uint8Array.from({ length: 28 }, (_, i) => i * 7 + 3);
 const hex = bytesToHex(HASH);
 
 const keyOf = (text: string): string | null => {
-  const r = parseDrepId(text);
-  return r.ok && r.credential.type === "key"
-    ? bytesToHex(r.credential.keyHash)
-    : null;
+  const c = parseDrepId(text);
+  return c?.type === "key" ? bytesToHex(c.keyHash) : null;
 };
 
 describe("parseDrepId", () => {
@@ -30,10 +28,10 @@ describe("parseDrepId", () => {
     ).toBe("a5b45515a3ff8cb7c02ce351834da324eb6dfc41b5779cb5e6b832aa");
   });
 
-  it("names a script DRep as one", () => {
+  it("reads a script DRep as a script credential", () => {
     expect(parseDrepId(drepId({ type: "script", scriptHash: HASH }))).toEqual({
-      ok: false,
-      why: "script",
+      type: "script",
+      scriptHash: HASH,
     });
   });
 
@@ -47,6 +45,6 @@ describe("parseDrepId", () => {
       id.toUpperCase().replace("DREP1", "drep1"),
       "stake1uyehkck0lajq8gr28t9uxnuvgcqrc6070x3k9r8048z8y5gh6ffgw",
     ])
-      expect(parseDrepId(bad), bad).toEqual({ ok: false, why: "format" });
+      expect(parseDrepId(bad), bad).toBeNull();
   });
 });

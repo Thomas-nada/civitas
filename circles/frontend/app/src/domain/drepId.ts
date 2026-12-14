@@ -1,16 +1,12 @@
 /**
  * A DRep id as someone holding their keys on the command line knows it: the
  * key hash in hex, or bech32 in either the CIP-105 form (`drep1…` over the
- * bare hash) or the CIP-129 form (`drep1…` over a header byte and the hash).
+ * bare hash, `drep_script1…` for a script) or the CIP-129 form (`drep1…` over
+ * a header byte and the hash).
  */
 
 import type { Credential } from "cip-179";
 import { hexToBytes } from "cip-179/domain";
-
-export type DrepIdResult =
-  | { readonly ok: true; readonly credential: Credential }
-  /** `script`: a well-formed id whose DRep is a script, not a key. */
-  | { readonly ok: false; readonly why: "format" | "script" };
 
 const CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
 const GENERATORS = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
@@ -62,27 +58,29 @@ function bech32Decode(
   return { prefix, bytes: Uint8Array.from(bytes) };
 }
 
-const key = (keyHash: Uint8Array): DrepIdResult => ({
-  ok: true,
-  credential: { type: "key", keyHash },
+const key = (keyHash: Uint8Array): Credential => ({ type: "key", keyHash });
+const script = (scriptHash: Uint8Array): Credential => ({
+  type: "script",
+  scriptHash,
 });
 
-export function parseDrepId(input: string): DrepIdResult {
+/**
+ * The credential a DRep id names, or null when the text is not one. Bare hex
+ * is read as a key hash: it does not say which kind it is.
+ */
+export function parseDrepId(input: string): Credential | null {
   const text = input.trim();
   if (/^[0-9a-fA-F]{56}$/.test(text)) return key(hexToBytes(text));
   const decoded = bech32Decode(text);
-  if (!decoded) return { ok: false, why: "format" };
+  if (!decoded) return null;
   const { prefix, bytes } = decoded;
-  if (prefix === "drep_script" && bytes.length === HASH_BYTES)
-    return { ok: false, why: "script" };
-  if (
-    (prefix === "drep" || prefix === "drep_vkh") &&
-    bytes.length === HASH_BYTES
-  )
-    return key(bytes);
+  if (bytes.length === HASH_BYTES) {
+    if (prefix === "drep" || prefix === "drep_vkh") return key(bytes);
+    if (prefix === "drep_script") return script(bytes);
+  }
   if (prefix === "drep" && bytes.length === HASH_BYTES + 1) {
     if (bytes[0] === KEY_HEADER) return key(bytes.slice(1));
-    if (bytes[0] === SCRIPT_HEADER) return { ok: false, why: "script" };
+    if (bytes[0] === SCRIPT_HEADER) return script(bytes.slice(1));
   }
-  return { ok: false, why: "format" };
+  return null;
 }

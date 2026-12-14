@@ -4,7 +4,13 @@
  * transaction carrying it.
  */
 
-import { METADATA_LABEL, encodePayload, type SurveyResponse } from "cip-179";
+import {
+  METADATA_LABEL,
+  encodePayload,
+  type Credential,
+  type SurveyResponse,
+} from "cip-179";
+import { bytesToHex } from "cip-179/domain";
 
 import type { Network } from "~/config";
 import { toDetailedJson } from "./detailedJson";
@@ -29,28 +35,52 @@ const NETWORK_FLAG: Record<Network, string> = {
 };
 
 /**
- * The response's credential is proven by its key signing the transaction, so
- * the DRep key is a required signer beside the key that pays the fee.
+ * A key credential is proven by that key being a required signer. A script
+ * credential is proven by its native script sitting in the witness set,
+ * satisfied by the required signers; cardano-cli only attaches a script the
+ * transaction uses, so the transaction spends an output held at the script's
+ * own address.
  */
-export function cliCommands(network: Network, keyHashHex: string): string {
+export function cliCommands(network: Network, credential: Credential): string {
   const net = NETWORK_FLAG[network];
-  return [
-    `cardano-cli conway transaction build ${net} \\`,
-    `  --tx-in <TX_IN> \\`,
-    `  --change-address <PAYMENT_ADDRESS> \\`,
-    `  --metadata-json-file ${CLI_METADATA_FILE} \\`,
-    `  --json-metadata-detailed-schema \\`,
-    `  --required-signer-hash ${keyHashHex} \\`,
-    `  --witness-override 2 \\`,
-    `  --out-file response.tx.raw`,
-    ``,
-    `cardano-cli conway transaction sign ${net} \\`,
-    `  --tx-body-file response.tx.raw \\`,
-    `  --signing-key-file payment.skey \\`,
-    `  --signing-key-file drep.skey \\`,
-    `  --out-file response.tx.signed`,
-    ``,
-    `cardano-cli conway transaction submit ${net} \\`,
-    `  --tx-file response.tx.signed`,
-  ].join("\n");
+  const byScript = credential.type === "script";
+  const address = [
+    `cardano-cli conway address build ${net}`,
+    `--payment-script-file drep.script`,
+    `--out-file drep-script.addr`,
+  ];
+  const build = [
+    `cardano-cli conway transaction build ${net}`,
+    `--tx-in <TX_IN>`,
+    ...(byScript
+      ? [`--tx-in <SCRIPT_TX_IN>`, `--tx-in-script-file drep.script`]
+      : []),
+    `--change-address <PAYMENT_ADDRESS>`,
+    `--metadata-json-file ${CLI_METADATA_FILE}`,
+    `--json-metadata-detailed-schema`,
+    ...(byScript
+      ? [
+          `--required-signer-hash <SIGNER_KEY_HASH>`,
+          `--witness-override <SIGNATURES>`,
+        ]
+      : [
+          `--required-signer-hash ${bytesToHex(credential.keyHash)}`,
+          `--witness-override 2`,
+        ]),
+    `--out-file response.tx.raw`,
+  ];
+  const sign = [
+    `cardano-cli conway transaction sign ${net}`,
+    `--tx-body-file response.tx.raw`,
+    `--signing-key-file payment.skey`,
+    `--signing-key-file ${byScript ? "signer.skey" : "drep.skey"}`,
+    `--out-file response.tx.signed`,
+  ];
+  const submit = [
+    `cardano-cli conway transaction submit ${net}`,
+    `--tx-file response.tx.signed`,
+  ];
+  return [...(byScript ? [address] : []), build, sign, submit]
+    .map((command) => command.join(" \\\n  "))
+    .join("\n\n");
 }
