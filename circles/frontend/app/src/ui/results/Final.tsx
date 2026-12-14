@@ -26,7 +26,9 @@ import { TxNotice } from "~/ui/components/TxNotice";
 import { SegmentedToggle } from "~/ui/components/SegmentedToggle";
 import { downloadCsv, downloadJson } from "~/util/download";
 import { t, n } from "~/i18n";
+import { CircleGallery } from "~/ui/circles/Gallery";
 import { questionChip } from "~/ui/circles/label";
+import { useSurveyTab } from "~/ui/circles/Tabs";
 import { responsesCsv, type CsvEntry } from "./export";
 import { QuestionResult, metaFor } from "./Question";
 import { RevealNotice, type SealedReveal } from "./Sealed";
@@ -131,111 +133,133 @@ export const FinalResults: Component<{
     props.reveal!.request();
   };
 
-  return (
-    <>
-      {/* Export the raw artifact + a votes/weights CSV — available even for a
-          cancelled survey (the artifact still records the cancellation). */}
-      <div class={css.artifactActions}>
-        <button
-          class={`${kit.button} ${kit.quiet}`}
-          onClick={() => props.onShowRaw()}
-        >
-          {t("survey.weightedShowRaw")}
-        </button>
-        <button class={kit.button} onClick={exportArtifact}>
-          <span aria-hidden="true">⤓</span>
-          {t("survey.exportArtifact")}
-        </button>
-        <button
-          class={kit.button}
-          disabled={responderTotal() === 0}
-          onClick={exportVotesCsv}
-        >
-          <span aria-hidden="true">⤓</span>
-          {t("survey.exportVotesCsv")}
-        </button>
-      </div>
+  // The circles are drawn from what the artifact counted, nothing else.
+  const counted = createMemo<ResponseRecord[]>(() => {
+    const keys = new Set(
+      props.artifact.tally.perRole.flatMap((role) =>
+        role.responders.map((r) => `${r.txHash}|${r.responseIndex}`),
+      ),
+    );
+    return cancelled()
+      ? []
+      : props.responses.filter((rec) =>
+          keys.has(`${rec.txHash}|${rec.responseIndex}`),
+        );
+  });
+  const tab = useSurveyTab();
 
-      <Show
-        when={!cancelled()}
-        fallback={
-          <TxNotice
-            title={t("survey.weightedCancelledTitle")}
-            hash={cancelled()!.txHash}
-            body={t("survey.weightedCancelledBody", {
-              epoch: n(cancelled()!.epoch),
-            })}
-          />
-        }
-      >
-        {/* Weighting switch: same counted set, one vote each vs chain weight. */}
-        <div class={css.roleFilterRow}>
-          <span class={kit.label}>{t("survey.weightingLabel")}</span>
-          <SegmentedToggle<Weighting>
-            ariaLabel={t("survey.weightingLabel")}
-            value={weighting()}
-            onChange={(w) => setWeighting(w)}
-            options={[
-              { value: "chain", label: t("survey.weightingChain") },
-              { value: "one", label: t("survey.weightingOne") },
-            ]}
-          />
+  return (
+    <CircleGallery
+      def={props.def}
+      keyStr={props.keyStr}
+      records={counted()}
+      tab={tab()}
+    >
+      <Show when={tab() === undefined || tab() === "survey"}>
+        {/* Export the raw artifact + a votes/weights CSV — available even for a
+              cancelled survey (the artifact still records the cancellation). */}
+        <div class={css.artifactActions}>
+          <button
+            class={`${kit.button} ${kit.quiet}`}
+            onClick={() => props.onShowRaw()}
+          >
+            {t("survey.weightedShowRaw")}
+          </button>
+          <button class={kit.button} onClick={exportArtifact}>
+            <span aria-hidden="true">⤓</span>
+            {t("survey.exportArtifact")}
+          </button>
+          <button
+            class={kit.button}
+            disabled={responderTotal() === 0}
+            onClick={exportVotesCsv}
+          >
+            <span aria-hidden="true">⤓</span>
+            {t("survey.exportVotesCsv")}
+          </button>
         </div>
 
-        <Show when={answersPending()}>
-          <RevealNotice reveal={props.reveal!} />
-        </Show>
+        <Show
+          when={!cancelled()}
+          fallback={
+            <TxNotice
+              title={t("survey.weightedCancelledTitle")}
+              hash={cancelled()!.txHash}
+              body={t("survey.weightedCancelledBody", {
+                epoch: n(cancelled()!.epoch),
+              })}
+            />
+          }
+        >
+          {/* Weighting switch: same counted set, one vote each vs chain weight. */}
+          <div class={css.roleFilterRow}>
+            <span class={kit.label}>{t("survey.weightingLabel")}</span>
+            <SegmentedToggle<Weighting>
+              ariaLabel={t("survey.weightingLabel")}
+              value={weighting()}
+              onChange={(w) => setWeighting(w)}
+              options={[
+                { value: "chain", label: t("survey.weightingChain") },
+                { value: "one", label: t("survey.weightingOne") },
+              ]}
+            />
+          </div>
 
-        {/* The one-vote re-tally reads answers; the chain aggregates do not. */}
-        <Show when={weighting() === "chain" || !answersPending()}>
-          <For each={roles()}>
-            {(rv) => (
-              <section>
-                <div class={css.weightedRoleHead}>
-                  <h2 class={kit.heading}>{roleLabel(rv.role)}</h2>
-                  <span class={css.weightedRoleMeta}>
-                    {t("survey.weightedCounted", { n: n(rv.responderCount) })}
-                    <Show when={rv.total !== null && rv.votedWeight !== null}>
-                      {" · "}
-                      {t("survey.weightedVotingWeight", {
-                        ada: formatAda(rv.votedWeight!),
-                      })}
-                      <Show when={rv.turnout !== null}>
+          <Show when={answersPending()}>
+            <RevealNotice reveal={props.reveal!} />
+          </Show>
+
+          {/* The one-vote re-tally reads answers; the chain aggregates do not. */}
+          <Show when={weighting() === "chain" || !answersPending()}>
+            <For each={roles()}>
+              {(rv) => (
+                <section>
+                  <div class={css.weightedRoleHead}>
+                    <h2 class={kit.heading}>{roleLabel(rv.role)}</h2>
+                    <span class={css.weightedRoleMeta}>
+                      {t("survey.weightedCounted", { n: n(rv.responderCount) })}
+                      <Show when={rv.total !== null && rv.votedWeight !== null}>
                         {" · "}
-                        {t("survey.weightedTurnout", {
-                          pct: (rv.turnout! * 100).toFixed(2),
+                        {t("survey.weightedVotingWeight", {
+                          ada: formatAda(rv.votedWeight!),
                         })}
+                        <Show when={rv.turnout !== null}>
+                          {" · "}
+                          {t("survey.weightedTurnout", {
+                            pct: (rv.turnout! * 100).toFixed(2),
+                          })}
+                        </Show>
                       </Show>
-                    </Show>
-                  </span>
-                </div>
-                <div class={css.questionResults}>
-                  <For each={rv.questions}>
-                    {(results, i) => (
-                      <QuestionResult
-                        q={props.def.questions[i()]}
-                        label={questionChip(props.def, i())}
-                        results={results}
-                        responderCount={rv.responderCount}
-                        meta={metaFor(rv.votedWeight !== null)}
-                        level={3}
-                      />
-                    )}
-                  </For>
-                </div>
-              </section>
-            )}
-          </For>
+                    </span>
+                  </div>
+                  <div class={css.questionResults}>
+                    <For each={rv.questions}>
+                      {(results, i) => (
+                        <QuestionResult
+                          q={props.def.questions[i()]}
+                          label={questionChip(props.def, i())}
+                          results={results}
+                          responderCount={rv.responderCount}
+                          meta={metaFor(rv.votedWeight !== null)}
+                          level={3}
+                        />
+                      )}
+                    </For>
+                  </div>
+                </section>
+              )}
+            </For>
+          </Show>
         </Show>
-      </Show>
 
-      <p class={css.tallyFootnote} title={hash()}>
-        {t("survey.weightedFootnote", {
-          epoch: n(endEpoch()),
-          provider: props.artifact.provenance.source.provider,
-          hash: `${hash().slice(0, 10)}…${hash().slice(-6)}`,
-        })}
-      </p>
-    </>
+        <p class={css.tallyFootnote} title={hash()}>
+          {t("survey.weightedFootnote", {
+            epoch: n(endEpoch()),
+            provider: props.artifact.provenance.source.provider,
+            hash: `${hash().slice(0, 10)}…${hash().slice(-6)}`,
+          })}
+        </p>
+      </Show>
+    </CircleGallery>
   );
 };
