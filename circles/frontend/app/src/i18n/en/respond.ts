@@ -54,14 +54,12 @@ const respond = {
   // --- Connect prompt ------------------------------------------------------
   /** The browser tab's name; {title} is the survey's. */
   pageTitle: "Respond: {title}",
-  cliTitle: "DRep with keys on the command line?",
+  cliTitle: "DRep with keys on the command line, or a script DRep?",
   cliIntro:
     "Answer here without a wallet: enter your DRep ID, fill in the survey, and you get a metadata file and the cardano-cli commands to sign and submit it yourself. Your keys never leave your machine.",
   cliDrepLabel: "DRep ID",
   cliDrepBad:
-    "That is not a DRep ID. Paste it as drep1… or as the 56-character key hash.",
-  cliDrepScript:
-    "This is a script DRep. Only key-based DReps can answer this way.",
+    "That is not a DRep ID. Paste it as drep1… (key or script) or as the 56-character key hash.",
   cliContinue: "Answer without a wallet",
   cliCreate: "Create file for cardano-cli",
   cliReadyTitle: "Your response is ready to sign",
@@ -77,6 +75,10 @@ const respond = {
   cliEdit: "Edit answers",
   cliAfter:
     "Once the transaction is confirmed, your circle appears on the survey page within a few minutes.",
+  cliReadyBodyScript:
+    "Nothing has been submitted yet. It counts once the transaction below is on chain, carrying your DRep's native script and signed by enough of its keys.",
+  cliRunHintScript:
+    "A script DRep proves itself by its native script being part of the transaction. cardano-cli only attaches a script the transaction uses, so first send a little ada to the script's own address (the first command writes it to a file), then spend that output as <SCRIPT_TX_IN>. Save your DRep's native script as drep.script. Repeat --required-signer-hash and --signing-key-file for each key the script needs, and set <SIGNATURES> to that number plus one for the payment key. <TX_IN> and <PAYMENT_ADDRESS> pay the fee. A Plutus-script DRep cannot answer this way.",
   connectTitle: "Connect a wallet to respond",
   connectBody:
     "Use the Connect wallet button in the header. Eligibility is checked against your wallet's credentials. You can read the survey and its results without connecting.",

@@ -15,6 +15,13 @@ export interface ExternalSlice {
   readonly value: number;
 }
 
+/**
+ * Intersect's circle is the proposal the others answer, not an answer to it:
+ * shown like the rest, left out of anything that averages opinions.
+ */
+export const isBaseline = (circle: ExternalCircle): boolean =>
+  circle.author === "Intersect";
+
 export interface ExternalCircle {
   readonly author: string;
   /** The post the figures were taken from. */

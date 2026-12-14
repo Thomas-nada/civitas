@@ -12,6 +12,7 @@ import {
   type Component,
 } from "solid-js";
 import { A } from "@solidjs/router";
+import { combine } from "~/domain/combined";
 import type { SurveyDefinition } from "cip-179";
 import type { ResponseRecord } from "cip-179/domain";
 
@@ -23,13 +24,14 @@ import {
   type Circle,
 } from "~/domain/circle";
 import { appBase } from "~/config";
-import type { ExternalSource } from "~/domain/externalCircles";
+import { isBaseline, type ExternalSource } from "~/domain/externalCircles";
 import { roleLabel } from "~/ui/format";
 import { shortCred } from "~/ui/results/Individual";
 import kit from "~/ui/kit.module.css";
 import { t } from "~/i18n";
 import css from "./circles.module.css";
 import { Donut, amount, sliceColor } from "./Donut";
+import { CircleFigure } from "./Figure";
 import { ShareButton } from "./ShareButton";
 
 /** The smallest circle keeps this fraction of the largest one's radius. */
@@ -112,8 +114,59 @@ export const CircleGallery: Component<{
   const detail = (search: Record<string, string>): string =>
     `/survey/${encodeURIComponent(props.keyStr)}/circle?${new URLSearchParams(search)}`;
 
+  const combined = createMemo(() => {
+    const s = spec();
+    return s
+      ? combine(s, [
+          ...circles().map((c) => c.circle),
+          ...external().flatMap((g) =>
+            g.circles.filter((c) => !isBaseline(c.from)).map((c) => c.circle),
+          ),
+        ])
+      : null;
+  });
+
   return (
     <Show when={circles().length > 0 || external().length > 0}>
+      <Show when={combined()}>
+        {(all) => (
+          <section class={css.section}>
+            <h2 class={css.heading}>{t("survey.combinedTitle")}</h2>
+            <p class={css.hint}>{t("survey.combinedHint")}</p>
+            <div class={css.mine}>
+              <dl class={css.combinedTotals}>
+                <div>
+                  <dt>{t("survey.combinedMean")}</dt>
+                  <dd>{amount(all().meanTotal)}</dd>
+                </div>
+                <div>
+                  <dt>{t("survey.combinedMedian")}</dt>
+                  <dd>{amount(all().medianTotal)}</dd>
+                </div>
+                <div>
+                  <dt>{t("survey.combinedVoices")}</dt>
+                  <dd>{all().voices}</dd>
+                </div>
+              </dl>
+              <Show when={all().split}>
+                {(split) => (
+                  <>
+                    <p class={css.status}>
+                      {t("survey.combinedSplit", {
+                        count: all().splitVoices,
+                      })}
+                    </p>
+                    <CircleFigure
+                      circle={split()}
+                      label={t("survey.combinedTitle")}
+                    />
+                  </>
+                )}
+              </Show>
+            </div>
+          </section>
+        )}
+      </Show>
       <section class={css.section}>
         <h2 class={css.heading}>{t("survey.circlesTitle")}</h2>
         <p class={css.hint}>{t("survey.circlesHint")}</p>

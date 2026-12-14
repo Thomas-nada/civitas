@@ -30,11 +30,26 @@ describe("cliMetadata", () => {
 });
 
 describe("cliCommands", () => {
+  const keyHash = new Uint8Array(28).fill(0xab);
+
   it("requires the DRep key and names the network", () => {
-    const text = cliCommands("preview", "ab".repeat(28));
-    expect(text).toContain(`--required-signer-hash ${"ab".repeat(28)}`);
+    const text = cliCommands("preview", { type: "key", keyHash });
+    expect(text).toContain(`--required-signer-hash ${"ab".repeat(28)} \\\n`);
     expect(text).toContain("--testnet-magic 2");
     expect(text).toContain("--json-metadata-detailed-schema");
-    expect(cliCommands("mainnet", "00")).toContain("--mainnet");
+    expect(text).not.toContain("drep.script");
+    expect(cliCommands("mainnet", { type: "key", keyHash })).toContain(
+      "--mainnet",
+    );
+  });
+
+  it("has a script DRep spend from its script's address", () => {
+    const text = cliCommands("preview", {
+      type: "script",
+      scriptHash: keyHash,
+    });
+    expect(text).toContain("--payment-script-file drep.script");
+    expect(text).toContain("--tx-in-script-file drep.script");
+    expect(text).toContain("--required-signer-hash <SIGNER_KEY_HASH>");
   });
 });
