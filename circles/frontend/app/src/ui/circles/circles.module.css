@@ -188,6 +188,16 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.rationale {
+  align-self: stretch;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.rationaleText {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .detailActions {
   display: flex;
   flex-wrap: wrap;

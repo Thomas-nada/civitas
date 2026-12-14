@@ -7,6 +7,13 @@
 /** The longest rationale a host pins, in characters. */
 export const RATIONALE_MAX = 8000;
 
+/** The words of a hosted rationale document, or null when it is not one. */
+export function rationaleComment(doc: unknown): string | null {
+  const body = (doc as { body?: unknown } | null)?.body;
+  const comment = (body as { comment?: unknown } | null | undefined)?.comment;
+  return typeof comment === "string" && comment.trim() !== "" ? comment : null;
+}
+
 export function rationaleDocument(
   specVersion: number,
   comment: string,

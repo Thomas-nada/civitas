@@ -160,6 +160,10 @@ const survey: Messages = {
   circleDetailBack: "Tous les cercles",
   circleDetailMissing: "Ce cercle est introuvable.",
   circleDetailDraw: "Dessinez le vôtre",
+  circleRationale: "Justification",
+  circleRationaleUnread:
+    "La justification est illisible ou ne correspond pas à son hash.",
+  circleRationaleOpen: "Ouvrir le document",
   circleMine: "Mon cercle",
   circleMineEmpty: "Saisissez vos montants pour tracer votre cercle.",
   circleTotalOnly: "Un total sans répartition.",

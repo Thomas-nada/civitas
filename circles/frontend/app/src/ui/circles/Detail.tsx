@@ -13,6 +13,8 @@ import {
   type Component,
 } from "solid-js";
 import { A, useParams, useSearchParams } from "@solidjs/router";
+import type { ContentAnchor } from "cip-179";
+import { fetchAnchorJson } from "cip-179/content";
 import { findSurvey } from "cip-179/domain";
 
 import {
@@ -23,9 +25,11 @@ import {
   type Circle,
 } from "~/domain/circle";
 import type { ExternalCircle, ExternalSource } from "~/domain/externalCircles";
+import { rationaleComment } from "~/domain/rationaleDoc";
 import { usePresentation } from "~/enrichment/usePresentation";
 import { t } from "~/i18n";
 import { useApp } from "~/state";
+import { safeExternalHref } from "~/ui/format";
 import kit from "~/ui/kit.module.css";
 import { usePageTitle } from "~/ui/pageTitle";
 import { parseAmounts } from "../../../share/card.ts";
@@ -38,6 +42,8 @@ interface Shown {
   readonly circle: Circle;
   /** Whose circle it is, when the address says. */
   readonly who?: string;
+  /** Set for a response that anchors a rationale. */
+  readonly rationale?: ContentAnchor | undefined;
   /** Set for a circle another site collected. */
   readonly from?: {
     readonly source: ExternalSource;
@@ -92,7 +98,9 @@ export const CircleDetail: Component = () => {
       const a = rec?.response.answers;
       const circle =
         a?.type === "public" ? circleOfAnswers(s, a.answers) : null;
-      return rec && circle ? { circle, who: responder(rec) } : null;
+      return rec && circle
+        ? { circle, who: responder(rec), rationale: rec.response.rationale }
+        : null;
     }
     const site = source();
     if (site !== undefined) {
@@ -116,6 +124,12 @@ export const CircleDetail: Component = () => {
     return circle ? { circle } : null;
   });
 
+  // Read through the hash check, so the words shown are the ones anchored.
+  const [rationale] = createResource(
+    () => shown()?.rationale,
+    async (anchor) => rationaleComment(await fetchAnchorJson(anchor)),
+  );
+
   const surveyHref = () => `/survey/${encodeURIComponent(key())}`;
 
   return (
@@ -137,6 +151,38 @@ export const CircleDetail: Component = () => {
               />
               <Show when={s().circle.total === 0}>
                 <p class={css.status}>{t("survey.circleExternalNoNumbers")}</p>
+              </Show>
+              <Show when={s().rationale}>
+                {(anchor) => (
+                  <section class={css.rationale}>
+                    <h2 class={css.heading}>{t("survey.circleRationale")}</h2>
+                    <Switch>
+                      <Match when={rationale.loading}>
+                        <p class={css.status}>{t("survey.loading")}</p>
+                      </Match>
+                      <Match when={!rationale.error && rationale()}>
+                        {(words) => <p class={css.rationaleText}>{words()}</p>}
+                      </Match>
+                      <Match when={true}>
+                        <p class={css.status}>
+                          {t("survey.circleRationaleUnread")}{" "}
+                          <Show when={safeExternalHref(anchor().uri)}>
+                            {(href) => (
+                              <a
+                                href={href()}
+                                target="_blank"
+                                rel="ugc nofollow noopener noreferrer"
+                                class={kit.link}
+                              >
+                                {t("survey.circleRationaleOpen")}
+                              </a>
+                            )}
+                          </Show>
+                        </p>
+                      </Match>
+                    </Switch>
+                  </section>
+                )}
               </Show>
               <Show when={s().from}>
                 {(from) => (

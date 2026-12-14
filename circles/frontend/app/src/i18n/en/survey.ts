@@ -174,6 +174,10 @@ const survey = {
   circleDetailBack: "All circles",
   circleDetailMissing: "This circle could not be found.",
   circleDetailDraw: "Draw yours",
+  circleRationale: "Rationale",
+  circleRationaleUnread:
+    "The rationale could not be read or does not match its hash.",
+  circleRationaleOpen: "Open the document",
   circleMine: "My circle",
   circleMineEmpty: "Enter your amounts to draw your circle.",
   circleTotalOnly: "A total without a split.",

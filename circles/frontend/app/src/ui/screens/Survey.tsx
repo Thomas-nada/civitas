@@ -1,12 +1,15 @@
 import {
   For,
   Show,
+  createEffect,
   createMemo,
   createResource,
   createSignal,
+  on,
   onCleanup,
   type Component,
   type JSX,
+  type ResourceFetcherInfo,
 } from "solid-js";
 import { A, useParams } from "@solidjs/router";
 import type { SurveyDefinition } from "cip-179";
@@ -52,6 +55,13 @@ import { usePageTitle } from "~/ui/pageTitle";
 import kit from "~/ui/kit.module.css";
 import css from "./Survey.module.css";
 
+/** How often an open survey page re-reads its responses. */
+const REFRESH_MS = 30_000;
+const QUIET = "quiet";
+type Bundle = Awaited<
+  ReturnType<ReturnType<typeof useApp>["source"]["surveyBundle"]>
+>;
+
 export const Survey: Component = () => {
   const app = useApp();
   const params = useParams<{ key: string }>();
@@ -73,8 +83,31 @@ export const Survey: Component = () => {
   // exactly right.
   const [bundle, { refetch: refetchBundle }] = createResource(
     () => indexed()?.record.ref,
-    (ref) => app.source.surveyBundle(ref),
+    // A quiet refresh keeps what is on screen when it fails.
+    (ref, { value, refetching }: ResourceFetcherInfo<Bundle>) => {
+      const fresh: Promise<Bundle> = app.source.surveyBundle(ref);
+      return refetching === QUIET && value ? fresh.catch(() => value) : fresh;
+    },
   );
+  // Only the first load counts as loading: a refresh swaps the responses in
+  // place instead of blanking the results.
+  const bundleLoading = (): boolean =>
+    bundle.loading && bundle.latest === undefined;
+  const refreshBundle = (): void => {
+    if (document.visibilityState !== "visible" || bundle.loading) return;
+    void Promise.resolve(refetchBundle(QUIET)).catch(() => {});
+  };
+  const refresher = setInterval(refreshBundle, REFRESH_MS);
+  document.addEventListener("visibilitychange", refreshBundle);
+  onCleanup(() => {
+    clearInterval(refresher);
+    document.removeEventListener("visibilitychange", refreshBundle);
+  });
+  // The visitor's own transaction confirming is the likeliest new response.
+  const confirmed = createMemo(
+    () => app.pendingTxs().filter((p) => p.status === "confirmed").length,
+  );
+  createEffect(on(confirmed, refreshBundle, { defer: true }));
   // Same swallow-the-promise rule as `reload`: a failed retry is already
   // captured in `bundle.error`.
   const retryBundle = (): void => {
@@ -282,10 +315,10 @@ export const Survey: Component = () => {
                 if it fails) show the same loading/error affordance as the page
                 shell, never a tally that silently reads as "0 responses". */}
             <Show
-              when={!bundle.loading && !bundle.error}
+              when={!bundleLoading() && !bundle.error}
               fallback={
                 <Empty
-                  loading={bundle.loading}
+                  loading={bundleLoading()}
                   error={bundle.error}
                   onRetry={retryBundle}
                   text={emptyText(false)}
