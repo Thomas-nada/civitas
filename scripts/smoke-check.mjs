@@ -56,9 +56,15 @@ async function run() {
       throw new Error("Health response was not OK.");
     }
 
-    const syncRes = await fetch(`${baseUrl}/api/sync-status`);
-    if (!syncRes.ok) {
-      throw new Error("Sync status endpoint failed.");
+    // Civitas is closed: the two apps that stay up answer, everything else
+    // goes to the calendar.
+    for (const app of ["/advent/", "/circles/"]) {
+      const res = await fetch(`${baseUrl}${app}`);
+      if (!res.ok) throw new Error(`${app} answered ${res.status}.`);
+    }
+    const closed = await fetch(`${baseUrl}/dreps`, { redirect: "manual" });
+    if (closed.status !== 302 || closed.headers.get("location") !== "/advent/") {
+      throw new Error("A closed page did not redirect to the advent calendar.");
     }
   } finally {
     server.kill("SIGTERM");
