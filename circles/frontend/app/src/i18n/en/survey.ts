@@ -186,7 +186,8 @@ const survey = {
   circleLimits: "Each category takes {min} to {max} ada.",
   circleLimitsOutside:
     "Each category takes {min} to {max} ada. Outside that: {options}. The response cannot be submitted until these are changed.",
-  focusTallyTitle: "CIP-179 NCL survey",
+  focusTallyTitle: "CIP-179 NCL survey: Option 1 and Option 2 answers",
+  combinedHeading: "Aggregated results",
   circlesOthersTitle: "Other circles we are considering",
   circleUnit: "million ada",
   circleOptionChip: "Option {n}",

@@ -10,6 +10,7 @@ import {
   createResource,
   onCleanup,
   type Component,
+  type ParentComponent,
 } from "solid-js";
 import { A } from "@solidjs/router";
 import { combine, type Combined } from "~/domain/combined";
@@ -60,7 +61,7 @@ const CombinedView: Component<{
   title: string;
   hint: string;
 }> = (props) => (
-  <section class={css.section}>
+  <section class={css.combined}>
     <h2 class={css.heading}>{props.title}</h2>
     <p class={css.hint}>{props.hint}</p>
     <div class={css.mine}>
@@ -92,7 +93,7 @@ const CombinedView: Component<{
   </section>
 );
 
-export const CircleGallery: Component<{
+export const CircleGallery: ParentComponent<{
   def: SurveyDefinition;
   keyStr: string;
   records: readonly ResponseRecord[];
@@ -174,130 +175,138 @@ export const CircleGallery: Component<{
   });
 
   return (
-    <Show when={circles().length > 0 || external().length > 0}>
+    <>
       <Show when={combined()}>
         {(all) => (
-          <CombinedView
-            of={all()}
-            title={t("survey.combinedTitle")}
-            hint={t("survey.combinedHint")}
-          />
-        )}
-      </Show>
-      <Show when={surveyOnly()}>
-        {(own) => (
-          <CombinedView
-            of={own()}
-            title={t("survey.combinedSurveyTitle")}
-            hint={t("survey.combinedSurveyHint")}
-          />
-        )}
-      </Show>
-      <section class={css.section}>
-        <h2 class={css.heading}>{t("survey.circlesTitle")}</h2>
-        <p class={css.hint}>{t("survey.circlesHint")}</p>
-        <ul class={css.legend}>
-          <For each={spec()!.labels.slice(0, PALETTE_SIZE)}>
-            {(label, i) => (
-              <li>
-                <span
-                  class={css.swatch}
-                  style={{ background: sliceColor(i()) }}
-                />
-                {label}
-              </li>
-            )}
-          </For>
-        </ul>
-        <div class={css.gallery}>
-          <For each={circles()}>
-            {({ rec, circle }) => (
-              <div class={css.tile}>
-                <A
-                  href={detail({
-                    response: `${rec.txHash}:${rec.responseIndex}`,
-                  })}
-                  class={css.tileLink}
-                >
-                  <Donut
-                    circle={circle}
-                    label={who(rec)}
-                    scale={scale(circle)}
+          <>
+            <h2 class={css.sectionTitle}>{t("survey.combinedHeading")}</h2>
+            <div class={css.combinedPair}>
+              <CombinedView
+                of={all()}
+                title={t("survey.combinedTitle")}
+                hint={t("survey.combinedHint")}
+              />
+              <Show when={surveyOnly()}>
+                {(own) => (
+                  <CombinedView
+                    of={own()}
+                    title={t("survey.combinedSurveyTitle")}
+                    hint={t("survey.combinedSurveyHint")}
                   />
-                </A>
-                <span class={css.who}>{who(rec)}</span>
-                <span class={css.total}>{amount(circle.total)}</span>
-                <ShareButton
-                  circle={circle}
-                  keyStr={props.keyStr}
-                  text={t("survey.circlePost")}
-                  label={t("survey.circleShare")}
-                />
-              </div>
+                )}
+              </Show>
+            </div>
+          </>
+        )}
+      </Show>
+      {props.children}
+      <Show when={circles().length > 0 || external().length > 0}>
+        <section class={css.section}>
+          <h2 class={css.heading}>{t("survey.circlesTitle")}</h2>
+          <p class={css.hint}>{t("survey.circlesHint")}</p>
+          <ul class={css.legend}>
+            <For each={spec()!.labels.slice(0, PALETTE_SIZE)}>
+              {(label, i) => (
+                <li>
+                  <span
+                    class={css.swatch}
+                    style={{ background: sliceColor(i()) }}
+                  />
+                  {label}
+                </li>
+              )}
+            </For>
+          </ul>
+          <div class={css.gallery}>
+            <For each={circles()}>
+              {({ rec, circle }) => (
+                <div class={css.tile}>
+                  <A
+                    href={detail({
+                      response: `${rec.txHash}:${rec.responseIndex}`,
+                    })}
+                    class={css.tileLink}
+                  >
+                    <Donut
+                      circle={circle}
+                      label={who(rec)}
+                      scale={scale(circle)}
+                    />
+                  </A>
+                  <span class={css.who}>{who(rec)}</span>
+                  <span class={css.total}>{amount(circle.total)}</span>
+                  <ShareButton
+                    circle={circle}
+                    keyStr={props.keyStr}
+                    text={t("survey.circlePost")}
+                    label={t("survey.circleShare")}
+                  />
+                </div>
+              )}
+            </For>
+          </div>
+          <Show when={external().length > 0}>
+            <h2 class={css.sectionTitle}>{t("survey.circlesOthersTitle")}</h2>
+          </Show>
+          <For each={external()}>
+            {(group) => (
+              <section class={css.source}>
+                <h3 class={css.sourceHeading}>
+                  {t("survey.circlesExternalTitle")}{" "}
+                  <a
+                    href={group.source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class={kit.link}
+                  >
+                    {group.source.name}
+                  </a>
+                </h3>
+                <p class={css.hint}>{t("survey.circlesExternalHint")}</p>
+                <div class={css.gallery}>
+                  <For each={group.circles}>
+                    {({ from, circle }) => (
+                      <div class={`${css.tile} ${css.external}`}>
+                        <A
+                          href={detail({
+                            source: group.source.name,
+                            author: from.author,
+                          })}
+                          class={css.tileLink}
+                        >
+                          <Donut
+                            circle={circle.total > 0 ? circle : null}
+                            label={from.author}
+                            scale={scale(circle)}
+                          />
+                        </A>
+                        <span class={css.author}>{from.author}</span>
+                        <span class={css.total}>
+                          {circle.total > 0
+                            ? amount(circle.total)
+                            : t("survey.circleExternalNoNumbers")}
+                        </span>
+                        <Show when={from.postUrl}>
+                          {(url) => (
+                            <a
+                              href={url()}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class={kit.link}
+                            >
+                              {t("survey.circleExternalPost")}
+                            </a>
+                          )}
+                        </Show>
+                      </div>
+                    )}
+                  </For>
+                </div>
+              </section>
             )}
           </For>
-        </div>
-        <Show when={external().length > 0}>
-          <h2 class={css.sectionTitle}>{t("survey.circlesOthersTitle")}</h2>
-        </Show>
-        <For each={external()}>
-          {(group) => (
-            <section class={css.source}>
-              <h3 class={css.sourceHeading}>
-                {t("survey.circlesExternalTitle")}{" "}
-                <a
-                  href={group.source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class={kit.link}
-                >
-                  {group.source.name}
-                </a>
-              </h3>
-              <p class={css.hint}>{t("survey.circlesExternalHint")}</p>
-              <div class={css.gallery}>
-                <For each={group.circles}>
-                  {({ from, circle }) => (
-                    <div class={`${css.tile} ${css.external}`}>
-                      <A
-                        href={detail({
-                          source: group.source.name,
-                          author: from.author,
-                        })}
-                        class={css.tileLink}
-                      >
-                        <Donut
-                          circle={circle.total > 0 ? circle : null}
-                          label={from.author}
-                          scale={scale(circle)}
-                        />
-                      </A>
-                      <span class={css.author}>{from.author}</span>
-                      <span class={css.total}>
-                        {circle.total > 0
-                          ? amount(circle.total)
-                          : t("survey.circleExternalNoNumbers")}
-                      </span>
-                      <Show when={from.postUrl}>
-                        {(url) => (
-                          <a
-                            href={url()}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class={kit.link}
-                          >
-                            {t("survey.circleExternalPost")}
-                          </a>
-                        )}
-                      </Show>
-                    </div>
-                  )}
-                </For>
-              </div>
-            </section>
-          )}
-        </For>
-      </section>
-    </Show>
+        </section>
+      </Show>
+    </>
   );
 };
