@@ -3,8 +3,8 @@
  * the Vite servers and a host site's own server answer them alike:
  * `<base>/share/<survey key>?v=…` is a share link's preview page,
  * `<base>/share/<survey key>.png?v=…` its image, and
- * `<base>/external-circles.json` the circles two other sites have collected,
- * fetched here because one of them allows no cross-origin read.
+ * `<base>/external-circles.json` the circles other sites have collected,
+ * fetched here because not all of them allow a cross-origin read.
  *
  * Erasable TypeScript only: a host runs this file with Node's type stripping,
  * unbundled.
@@ -19,8 +19,10 @@ import { inflateSync } from "node:zlib";
 import { Resvg } from "@resvg/resvg-js";
 
 import {
+  drepForumPages,
   parseCardanoCircles,
   parseDrepCircles,
+  parseDrepForumCircle,
   type ExternalCircle,
   type ExternalSource,
 } from "../src/domain/externalCircles.ts";
@@ -221,23 +223,50 @@ async function share(
 interface Site {
   readonly name: string;
   readonly url: string;
-  /** Where the site's data is read from. */
-  readonly data: string;
-  readonly parse: (body: string) => ExternalCircle[];
+  /** Fetches what the site publishes and reads its circles out of it. */
+  readonly read: () => Promise<ExternalCircle[]>;
 }
+
+async function get(url: string): Promise<string> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  return res.text();
+}
+
+/** drep.forum has a page per circle; this many are read, newest first. */
+const FORUM_PAGES = 60;
 
 const SITES: readonly Site[] = [
   {
     name: "cerkoryn.github.io/drep-circles",
     url: "https://cerkoryn.github.io/drep-circles/",
-    data: "https://raw.githubusercontent.com/Cerkoryn/drep-circles/main/data/circles.json",
-    parse: (body) => parseDrepCircles(JSON.parse(body)),
+    read: async () =>
+      parseDrepCircles(
+        JSON.parse(
+          await get(
+            "https://raw.githubusercontent.com/Cerkoryn/drep-circles/main/data/circles.json",
+          ),
+        ),
+      ),
   },
   {
     name: "cardano-circles.com",
     url: "https://cardano-circles.com/",
-    data: "https://cardano-circles.com/",
-    parse: parseCardanoCircles,
+    read: async () =>
+      parseCardanoCircles(await get("https://cardano-circles.com/")),
+  },
+  {
+    name: "drep.forum/budget-circles",
+    url: "https://drep.forum/budget-circles",
+    read: async () => {
+      const pages = drepForumPages(
+        await get("https://drep.forum/budget-circles"),
+      ).slice(0, FORUM_PAGES);
+      const circles = await Promise.all(
+        pages.map(async (page) => parseDrepForumCircle(await get(page), page)),
+      );
+      return circles.filter((c) => c !== null);
+    },
   },
 ];
 
@@ -251,12 +280,7 @@ async function read(site: Site): Promise<ExternalSource | null> {
   const last = kept.get(site.name);
   if (!last || Date.now() - last.at > FRESH_MS) {
     try {
-      const res = await fetch(site.data, { signal: AbortSignal.timeout(8000) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      kept.set(site.name, {
-        at: Date.now(),
-        circles: site.parse(await res.text()),
-      });
+      kept.set(site.name, { at: Date.now(), circles: await site.read() });
     } catch (err) {
       console.warn(`[external circles] ${site.name}: ${String(err)}`);
     }
