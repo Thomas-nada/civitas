@@ -84,8 +84,8 @@ export function cardSvg(
     ? [ring(palette.other)]
     : segmentsOf(rows).map((s) =>
         s.end - s.start < Math.PI * 2
-          ? `<path d="${arcPath(cx, cy, r, s)}" ${stroke} stroke="${color(s.option)}"/>`
-          : ring(color(s.option)),
+          ? `<path d="${arcPath(cx, cy, r, s)}" ${stroke} stroke="${color(s.of.option)}"/>`
+          : ring(color(s.of.option)),
       );
   const pitch = Math.min(62, 520 / Math.max(rows.length, 1));
   const top = cy - ((rows.length - 1) * pitch) / 2;

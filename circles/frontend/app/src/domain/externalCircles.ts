@@ -1,7 +1,8 @@
 /**
  * Circles other sites have collected from posts, read into one shape. Each
- * parser takes what its site publishes and trusts none of it: a record that
- * does not fit is left out, a file that does not fit throws. Imports nothing,
+ * parser takes what its site publishes and trusts none of it: a figure that
+ * does not fit is left out, a file that does not fit throws. An author who
+ * posted no figures is still a record, with no slices and no total. Imports nothing,
  * so the dev server can parse outside the app bundle.
  */
 
@@ -39,10 +40,6 @@ const amount = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null;
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
-/** A circle is worth showing once it states any positive figure. */
-const drawable = (c: ExternalCircle): boolean =>
-  (c.total ?? 0) > 0 || c.slices.some((s) => s.value > 0);
-
 /** `data/circles.json` of Cerkoryn/drep-circles: amounts in ada. */
 export function parseDrepCircles(json: unknown): ExternalCircle[] {
   if (!isObject(json) || !Array.isArray(json.circles))
@@ -69,13 +66,14 @@ export function parseDrepCircles(json: unknown): ExternalCircle[] {
         keys.length === 1 ? (names.get(String(keys[0])) ?? null) : null;
       return [{ domain, label, value }];
     });
-    const circle = {
-      author,
-      postUrl: text(c.post_url),
-      total: millions(c.proposed_ncl_ada),
-      slices,
-    };
-    return drawable(circle) ? [circle] : [];
+    return [
+      {
+        author,
+        postUrl: text(c.post_url),
+        total: millions(c.proposed_ncl_ada),
+        slices,
+      },
+    ];
   });
 }
 
@@ -108,12 +106,14 @@ export function parseCardanoCircles(html: string): ExternalCircle[] {
     });
     const handle = text(c.handle);
     const post = text(c.post);
-    const circle = {
-      author,
-      postUrl: handle && post ? `https://x.com/${handle}/status/${post}` : null,
-      total: amount(c.total),
-      slices,
-    };
-    return drawable(circle) ? [circle] : [];
+    return [
+      {
+        author,
+        postUrl:
+          handle && post ? `https://x.com/${handle}/status/${post}` : null,
+        total: amount(c.total),
+        slices,
+      },
+    ];
   });
 }

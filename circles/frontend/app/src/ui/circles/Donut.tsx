@@ -2,7 +2,12 @@
 
 import { For, Show, type Component } from "solid-js";
 
-import { PALETTE_SIZE, shareOf, type Circle } from "~/domain/circle";
+import {
+  PALETTE_SIZE,
+  shareOf,
+  type Circle,
+  type Slice,
+} from "~/domain/circle";
 import { RING_WEIGHT, arcPath, segmentsOf } from "~/domain/donut";
 import { t, n } from "~/i18n";
 import css from "./circles.module.css";
@@ -34,11 +39,8 @@ export const Donut: Component<{
 }> = (props) => {
   const r = () => 70 * (props.scale ?? 1);
   const weight = () => r() * RING_WEIGHT;
-  const title = (option: number): string => {
-    const circle = props.circle!;
-    const s = circle.slices.find((x) => x.option === option)!;
-    return `${s.label}: ${amount(s.value)} · ${share(s.value, circle.total)}`;
-  };
+  const title = (s: Slice): string =>
+    `${s.label}: ${amount(s.value)} · ${share(s.value, props.circle!.total)}`;
   return (
     <svg viewBox="0 0 200 200" role="img" aria-label={props.label}>
       <circle cx={C} cy={C} r={r()} stroke-width={weight()} class={css.track} />
@@ -70,9 +72,9 @@ export const Donut: Component<{
                       r={r()}
                       stroke-width={weight()}
                       class={css.ring}
-                      stroke={sliceColor(s.option)}
+                      stroke={sliceColor(s.of.option)}
                     >
-                      <title>{title(s.option)}</title>
+                      <title>{title(s.of)}</title>
                     </circle>
                   }
                 >
@@ -80,9 +82,9 @@ export const Donut: Component<{
                     d={arcPath(C, C, r(), s)}
                     stroke-width={weight()}
                     class={css.ring}
-                    stroke={sliceColor(s.option)}
+                    stroke={sliceColor(s.of.option)}
                   >
-                    <title>{title(s.option)}</title>
+                    <title>{title(s.of)}</title>
                   </path>
                 </Show>
               )}

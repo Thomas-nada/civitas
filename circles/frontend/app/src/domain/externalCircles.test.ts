@@ -38,6 +38,7 @@ describe("parseDrepCircles", () => {
           { domain: null, label: "Both", value: 50 },
         ],
       },
+      { author: "No numbers", postUrl: null, total: null, slices: [] },
     ]);
   });
 
@@ -85,6 +86,7 @@ describe("parseCardanoCircles", () => {
           },
         ],
       },
+      { author: "Framework", postUrl: null, total: null, slices: [] },
     ]);
   });
 

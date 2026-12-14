@@ -3,7 +3,7 @@
  * contexts respond-ui's components read from.
  */
 
-import { For, type Component, type ParentComponent } from "solid-js";
+import { For, Show, type Component, type ParentComponent } from "solid-js";
 import type { Question } from "cip-179";
 import type { Draft, DraftValue, I18n } from "cardano-tessera-respond-core";
 import {
@@ -51,26 +51,41 @@ export const QuestionList: Component<{
   onSeen: (index: number) => void;
   /** Takes focus past the last question, as a skip or Enter there moves on. */
   pastLast: () => void;
+  /** Which questions are on screen; all of them when absent. */
+  shown?: (index: number) => boolean;
 }> = (props) => {
+  const shown = (i: number): boolean => props.shown?.(i) ?? true;
+  const step = (from: number, by: 1 | -1): number => {
+    let i = from + by;
+    while (i >= 0 && i < props.questions.length && !shown(i)) i += by;
+    return i;
+  };
   const next = (i: number): void => {
-    if (i + 1 < props.questions.length) focusPrompt(props.prompts[i + 1]);
+    const to = step(i, 1);
+    if (to < props.questions.length) focusPrompt(props.prompts[to]);
     else props.pastLast();
+  };
+  const prev = (i: number): void => {
+    const to = step(i, -1);
+    if (to >= 0) focusPrompt(props.prompts[to]);
   };
   return (
     <div class={bodyClasses.questionList}>
       <For each={props.questions}>
         {(q, i) => (
-          <QuestionCard
-            q={q}
-            index={i()}
-            draft={props.drafts[i()]}
-            onChange={(v) => props.onChange(i(), v)}
-            onSkip={(sk) => props.onSkip(i(), sk)}
-            onNext={() => next(i())}
-            onPrev={() => i() > 0 && focusPrompt(props.prompts[i() - 1])}
-            promptRef={(el) => (props.prompts[i()] = el)}
-            onSeen={() => props.onSeen(i())}
-          />
+          <Show when={shown(i())}>
+            <QuestionCard
+              q={q}
+              index={i()}
+              draft={props.drafts[i()]}
+              onChange={(v) => props.onChange(i(), v)}
+              onSkip={(sk) => props.onSkip(i(), sk)}
+              onNext={() => next(i())}
+              onPrev={() => prev(i())}
+              promptRef={(el) => (props.prompts[i()] = el)}
+              onSeen={() => props.onSeen(i())}
+            />
+          </Show>
         )}
       </For>
     </div>

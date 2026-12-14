@@ -147,8 +147,15 @@ const survey: Messages = {
     "Un cercle par réponse. Chaque segment est la part d'une option dans le total de cette réponse ; un cercle plus grand signifie un total plus élevé. Un anneau uni est un total donné sans répartition.",
   circlesExternalTitle: "Récupéré depuis",
   circlesExternalHint:
-    "Recueillis par ce site à partir de publications sur X, et repris ici tels qu'il les publie. Ce ne sont pas des réponses à ce sondage. Une catégorie absente de ce sondage est dessinée en gris.",
+    "Recueillis par ce site à partir de publications sur X, et repris ici tels qu'il les publie. Ce ne sont pas des réponses à ce sondage. Une catégorie absente de ce sondage est dessinée en gris ; un anneau vide est une publication sans chiffres.",
   circleExternalPost: "Publication source",
+  circleExternalNoNumbers: "Pas encore de chiffres",
+  circleTrackPrompt: "Comment souhaitez-vous répondre ?",
+  circleTrackCategories: "Avec des catégories",
+  circleTrackCategoriesHint:
+    "Un montant par catégorie ; votre total est leur somme.",
+  circleTrackTotal: "Total seul",
+  circleTrackTotalHint: "Un seul total, sans catégories.",
   circleMine: "Mon cercle",
   circleMineEmpty: "Saisissez vos montants pour tracer votre cercle.",
   circleTotalOnly: "Un total sans répartition.",

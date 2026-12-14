@@ -133,6 +133,36 @@ export function circleOfExternal(
   };
 }
 
+/** The two ways to answer a survey that asks for a split or a bare total. */
+export type Track = "categories" | "total";
+
+/**
+ * The question each track answers, when the survey is exactly that choice:
+ * an amounts question and a total question, either of which may be left out.
+ */
+export function circleTracks(
+  def: SurveyDefinition,
+  spec: CircleSpec,
+): Record<Track, number> | null {
+  if (spec.total === null || def.questions.length !== 2) return null;
+  if (def.questions.some((q) => q.required)) return null;
+  return { categories: spec.amounts, total: spec.total };
+}
+
+/**
+ * The track the drafts are on: the one whose question is being answered while
+ * the other is skipped. Picking a track is skipping the other's question, so
+ * a restored or prefilled form is on its track without anything else kept.
+ */
+export function trackOf(
+  tracks: Record<Track, number>,
+  drafts: readonly Draft[],
+): Track | null {
+  const open = (t: Track): boolean => drafts[tracks[t]]?.skipped === false;
+  if (open("categories") === open("total")) return null;
+  return open("categories") ? "categories" : "total";
+}
+
 /** A slice's fraction of its circle's total. */
 export function shareOf(value: number, total: number): number {
   return total > 0 ? value / total : 0;

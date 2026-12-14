@@ -35,8 +35,15 @@ import { SubmitProgressModal } from "~/ui/components/SubmitProgress";
 import { networkMismatch, viewStatus } from "~/ui/format";
 import type { WalletIdentity } from "~/wallet/types";
 import { t } from "~/i18n";
-import { circleOfDrafts, circleSpec } from "~/domain/circle";
+import {
+  circleOfDrafts,
+  circleSpec,
+  circleTracks,
+  trackOf,
+  type Track,
+} from "~/domain/circle";
 import { MyCircle } from "~/ui/circles/MyCircle";
+import { TrackChoice } from "~/ui/circles/TrackChoice";
 import { FormGate } from "./Gate";
 import { responseDrafts } from "./draft";
 import { LabelsAbsentBanner, RestoredBanner } from "./Header";
@@ -177,6 +184,22 @@ export const Respond: Component = () => {
     () => submitButton?.focus(),
   );
 
+  const tracks = createMemo(() => {
+    const def = definition();
+    const spec = def && circleSpec(def);
+    return def && spec ? circleTracks(def, spec) : null;
+  });
+  const track = (): Track | null => {
+    const all = tracks();
+    return all && trackOf(all, draft.drafts);
+  };
+  const pickTrack = (picked: Track): void => {
+    const all = tracks()!;
+    draft.setSkipped(all[picked], false);
+    draft.setSkipped(all[picked === "total" ? "categories" : "total"], true);
+    focusPrompt(prompts[all[picked]]);
+  };
+
   /** Why submitting is impossible right now, if it is. */
   const submitBlocked = (): string | undefined => {
     if (sealedUnsupported()) return t("respond.sealedUnsupportedNote");
@@ -286,7 +309,15 @@ export const Respond: Component = () => {
                   <LabelsAbsentBanner keyStr={key()} />
                 </Show>
 
+                <Show when={tracks()}>
+                  <TrackChoice track={track()} onPick={pickTrack} />
+                </Show>
                 <QuestionList
+                  shown={(i) => {
+                    const all = tracks();
+                    const on = track();
+                    return !all || (on !== null && all[on] === i);
+                  }}
                   questions={(definition() ?? s().record.definition).questions}
                   drafts={draft.drafts}
                   prompts={prompts}
