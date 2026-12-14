@@ -196,6 +196,11 @@ const survey = {
   circleTrackTotalNote:
     "You are sharing a total without categories. Amounts per category are the preferred answer.",
   circleTrackToCategories: "Answer with categories",
+  tabsLabel: "Sections",
+  tabResults: "Results",
+  tabSurvey: "Survey",
+  tabCircles: "Circles",
+  tabGuide: "Guide",
   guideTitle: "How to respond",
   guideIntro:
     "This survey is for DReps. Pick the way that matches how you hold your DRep key.",

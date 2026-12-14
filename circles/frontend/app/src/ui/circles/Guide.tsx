@@ -78,7 +78,7 @@ export const Guide: Component = () => (
     <p class={css.hint}>{t("survey.guideIntro")}</p>
     <For each={ways()}>
       {(way) => (
-        <details>
+        <details open>
           <summary>{t(way.title)}</summary>
           <Show when={way.needs}>
             {(needs) => <p class={css.guideNote}>{t(needs())}</p>}

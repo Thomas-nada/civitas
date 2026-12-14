@@ -27,7 +27,9 @@ import type { TallyArtifact } from "cip-179/tally";
 import { SurveyUnavailableError } from "cardano-tessera-client";
 
 import { focusSurvey } from "~/brand";
+import { hasTracks } from "~/domain/circle";
 import { Guide } from "~/ui/circles/Guide";
+import { SurveyTabs, useSurveyTab } from "~/ui/circles/Tabs";
 import { useApp } from "~/state";
 import { computeAlignment } from "~/domain/anchorLink";
 import { finalityNotice, type FinalityNotice } from "~/domain/finalityNotice";
@@ -169,6 +171,7 @@ export const Survey: Component = () => {
   // read so an errored snapshot degrades to "—" rather than throwing.
   const tip = createMemo<ChainTip | undefined>(() => found.snap()?.tip);
 
+  const tab = useSurveyTab();
   const finality = createMemo<FinalityNotice | null>(() => {
     const snap = found.snap();
     const s = indexed();
@@ -270,7 +273,10 @@ export const Survey: Component = () => {
               </div>
             </Show>
 
-            <Show when={focusSurvey()}>
+            <Show when={tab()}>
+              <SurveyTabs />
+            </Show>
+            <Show when={tab() === "guide"}>
               <Guide />
             </Show>
 
@@ -319,30 +325,32 @@ export const Survey: Component = () => {
             {/* Results render from the survey's own bundle; until it lands (or
                 if it fails) show the same loading/error affordance as the page
                 shell, never a tally that silently reads as "0 responses". */}
-            <Show
-              when={!bundleLoading() && !bundle.error}
-              fallback={
-                <Empty
-                  loading={bundleLoading()}
-                  error={bundle.error}
-                  onRetry={retryBundle}
-                  text={emptyText(false)}
+            <Show when={tab() !== "guide"}>
+              <Show
+                when={!bundleLoading() && !bundle.error}
+                fallback={
+                  <Empty
+                    loading={bundleLoading()}
+                    error={bundle.error}
+                    onRetry={retryBundle}
+                    text={emptyText(false)}
+                  />
+                }
+              >
+                <Show when={bundle()?.redactions?.length}>
+                  {(count) => <HiddenResponsesNote count={count()} />}
+                </Show>
+                <Results
+                  s={sv()}
+                  def={def() ?? sv().record.definition}
+                  keyStr={key()}
+                  artifact={artifact()}
+                  audit={audit()}
+                  responses={bundle()?.responses ?? []}
+                  verdicts={verdicts()}
+                  nowUnix={now()}
                 />
-              }
-            >
-              <Show when={bundle()?.redactions?.length}>
-                {(count) => <HiddenResponsesNote count={count()} />}
               </Show>
-              <Results
-                s={sv()}
-                def={def() ?? sv().record.definition}
-                keyStr={key()}
-                artifact={artifact()}
-                audit={audit()}
-                responses={bundle()?.responses ?? []}
-                verdicts={verdicts()}
-                nowUnix={now()}
-              />
             </Show>
           </>
         )}
@@ -682,11 +690,14 @@ const Header: Component<{
 
       <div class={css.summary}>
         <div class={css.summaryMeta}>
-          <SummaryItem label={t("survey.summaryQuestions")}>
-            <span class={css.summaryValue}>
-              {n(props.def.questions.length)}
-            </span>
-          </SummaryItem>
+          {/* Two ways to answer are not two questions. */}
+          <Show when={!hasTracks(props.def)}>
+            <SummaryItem label={t("survey.summaryQuestions")}>
+              <span class={css.summaryValue}>
+                {n(props.def.questions.length)}
+              </span>
+            </SummaryItem>
+          </Show>
           <Show when={props.def.eligibleRoles.length > 0}>
             <SummaryItem label={t("survey.summaryEligible")}>
               <RoleChips roles={props.def.eligibleRoles} />
