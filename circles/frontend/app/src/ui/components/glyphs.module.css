@@ -1,0 +1,146 @@
+/* ===== FormMosaic ===== */
+
+/* Size is a prop, bridged via --size; defaults to 24px to match the prop default. */
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  width: var(--size, 24px);
+  height: var(--size, 24px);
+}
+
+.tile {
+  width: 100%;
+  height: 100%;
+  border-radius: 1.5px;
+  background: transparent;
+  border: 1px solid var(--line);
+  box-sizing: border-box;
+}
+.tileOn {
+  composes: tile;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.tileMuted {
+  composes: tile;
+  background: var(--control-line);
+  border-color: var(--control-line);
+}
+
+/* ===== VisGlyph: lock ===== */
+
+.lock {
+  position: relative;
+  display: inline-block;
+  width: 13px;
+  height: 14px;
+}
+.lockShackle {
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--warn);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  box-sizing: border-box;
+}
+.lockBody {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 13px;
+  height: 9px;
+  background: var(--warn);
+  border-radius: 2px;
+}
+
+/* ===== VisGlyph: dash (cancelled) ===== */
+
+.dash {
+  width: 11px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--muted);
+}
+
+/* ===== VisGlyph: ring (public / ended) ===== */
+
+.ring {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--ok);
+  box-sizing: border-box;
+}
+/* Ended surveys get a muted ring instead of the live green. */
+.ringEnded {
+  border-color: var(--muted);
+}
+
+/* ===== RoleChips ===== */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Per-role colour/background are computed (roleColors), bridged via custom props. */
+.chip {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--chip-color);
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-bg);
+  border-radius: var(--r-2xs);
+  padding: 2.5px 7px;
+  white-space: nowrap;
+}
+.chipMuted {
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--line);
+}
+
+/* ===== EpochGauge ===== */
+
+/* The level's colour, computed, arrives as --gauge. A cell still to run takes
+   it, outline and fill; a spent cell keeps a control outline, so all three
+   always show. */
+.gauge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.cell {
+  flex: 1 0 auto;
+  width: 13px;
+  height: 7px;
+  border-radius: 2px;
+  box-sizing: border-box;
+  border: 1px solid var(--control-line);
+}
+.cellOn {
+  border-color: var(--gauge);
+  background: linear-gradient(var(--gauge), var(--gauge)) no-repeat 0 0 /
+    var(--fill) 100%;
+}
+
+/* Drawn, not typed: a "+" glyph sits on the text baseline, below the cells. */
+.gaugeMore {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: 1px;
+  background:
+    linear-gradient(var(--gauge), var(--gauge)) center / 100% 2px no-repeat,
+    linear-gradient(var(--gauge), var(--gauge)) center / 2px 100% no-repeat;
+}
+/* Holds its place, so cells line up whether or not more epochs follow. */
+.gaugeMoreOff {
+  visibility: hidden;
+}

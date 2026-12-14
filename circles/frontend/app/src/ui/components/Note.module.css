@@ -1,0 +1,13 @@
+/* The tone's colours come from the `kind` prop, inline in the .tsx. */
+
+.box {
+  font-size: 14px;
+  border-radius: var(--r-md);
+  padding: 11px 14px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+  word-break: break-word;
+}
+.box strong {
+  font-weight: 600;
+}

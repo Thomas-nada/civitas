@@ -1,0 +1,230 @@
+.badge {
+  gap: 6px;
+  min-width: 40px;
+  padding: 8px;
+}
+.badgeDone {
+  color: var(--ok);
+  font-size: 13px;
+}
+.badgeQueued {
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1;
+}
+.badgeSigning {
+  color: var(--warn);
+  font-size: 13px;
+  line-height: 1;
+}
+.badgeCount {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Drawer, hanging from the header's actions row, whose right edge is the
+   bar's. On narrow screens the width falls back to the viewport's less the
+   bar's side padding. */
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(330px, calc(100vw - 24px));
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-menu);
+  padding: 5px;
+  z-index: 50;
+}
+
+.heading {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 8px 10px 4px;
+}
+
+.note {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.45;
+  padding: 4px 10px 6px;
+}
+
+.error {
+  font-size: 11px;
+  color: var(--danger);
+  margin-top: 4px;
+  line-height: 1.4;
+  word-break: break-word;
+  padding: 0 10px;
+}
+
+/* Queued actions, grouped by the transaction that will publish them. */
+.txCard {
+  border: 1px solid var(--line);
+  border-radius: var(--r-input);
+  margin: 4px 6px;
+  padding: 6px 4px 4px;
+}
+.txHead {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0 6px 2px;
+}
+.txChained {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+  padding: 2px 6px 4px;
+}
+.txWarn {
+  font-size: 11px;
+  color: var(--warn);
+  line-height: 1.4;
+  padding: 2px 6px 4px;
+}
+.txSigned {
+  font-size: 11px;
+  color: var(--ok);
+  line-height: 1.4;
+  padding: 2px 6px 4px;
+}
+
+.queuedRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 6px;
+}
+.queuedText {
+  flex: 1;
+  min-width: 0;
+}
+.queuedLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.queuedSub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.remove {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: var(--r-3xs);
+  cursor: pointer;
+}
+.remove:hover {
+  color: var(--ink);
+  background: var(--sunken);
+}
+
+.submitBar {
+  padding: 4px 6px 8px;
+}
+.full {
+  width: 100%;
+}
+.discard {
+  margin-top: 6px;
+}
+
+/* In-flight transactions. */
+.pendingRow {
+  padding: 8px 10px;
+}
+.pendingRowHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pendingRowDone {
+  color: var(--ok);
+  font-size: 12px;
+}
+.pendingRowTitle {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  flex: 1;
+}
+.pendingRowTitle.done {
+  color: var(--ok);
+}
+.pendingRowSub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pendingRowHash {
+  font-family: var(--code);
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 4px;
+  word-break: break-all;
+}
+.pendingRowSlow {
+  font-size: 11px;
+  color: var(--warn);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.pendingRowActions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.pendingAction {
+  flex: 1;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.pendingRowLinkWrap {
+  margin-top: 5px;
+}
+.pendingRowLink {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* The note a screen shows once it queued its action instead of publishing it. */
+.queuedNote {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--ok-bg);
+  padding: 14px 16px;
+}
+.queuedNoteTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ok);
+}
+.queuedNoteBody {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 6px 0 10px;
+}

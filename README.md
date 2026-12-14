@@ -7,6 +7,26 @@ This repo contains:
 - A React frontend (served from `frontend/dist`) with DRep, SPO, Committee, and Governance Action views.
 - A legacy static UI (`index.html` + `app.js`) used only when `frontend/dist` is missing.
 
+## NCL circles (`/circles/`)
+
+`circles/` holds the 2027 Net Change Limit survey: a rebranded copy of
+[Tessera](https://github.com/cardano-foundation/Tessera) (Apache-2.0, see
+`circles/LICENSE`), focused on that one survey and served at
+`civitasexplorer.com/circles/`. Like the advent calendar it is its own Vite
+app, built by `npm run build:circles` (a pnpm workspace, so the script fetches
+pnpm through `npx`) and served by `server.js`, which also answers its share
+links (`/circles/share/…`) and the circles it collects from other sites
+(`/circles/external-circles.json`). It stays up while the rest of Civitas
+redirects to the calendar.
+
+Which network and backend it uses, and where it is mounted, are in
+`circles/frontend/app/.env.deploy`; the survey it focuses on, per network, is
+`FOCUS_SURVEY` in `circles/frontend/app/src/brand.ts`. It is on **Preview**
+with a test survey. Moving to mainnet means changing the build's network in
+`circles/frontend/app/package.json` (`vite build --mode mainnet`), declaring
+the mainnet backend in `.env.deploy`, and adding the real survey's key to
+`FOCUS_SURVEY`.
+
 ## Purpose
 
 Civitas is built to make on-chain governance legible, verifiable, and decision-useful:

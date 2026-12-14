@@ -1,0 +1,30 @@
+{
+  "name": "cardano-tessera-koios",
+  "version": "0.1.0",
+  "description": "Tessera Koios data-access: the KoiosDataSource read path plus the Koios-JSON and tx-CBOR adapters. Shared by the browser app (power-user/offline path) and the serving tier.",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "type-check": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@evolution-sdk/evolution": "^0.8.0",
+    "cardano-tessera-client": "workspace:*",
+    "cardano-tessera-core": "workspace:*",
+    "cip-179": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

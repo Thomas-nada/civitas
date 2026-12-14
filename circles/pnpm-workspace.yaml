@@ -1,0 +1,31 @@
+packages:
+  - frontend/app
+  - packages/amaru
+  - packages/cip179
+  - packages/client
+  - packages/core
+  - packages/dolos
+  - packages/koios
+  - packages/mithril
+  - packages/moderation
+  - packages/respond-core
+  - packages/respond-react
+  - packages/respond-react/react18
+  - packages/respond-ui
+  - packages/respond-widget
+  - packages/verifier
+  - backend/server
+  - backend/moderation-eval
+  - examples/react-host
+
+allowBuilds:
+  "@parcel/watcher": false
+  esbuild: true
+  msgpackr-extract: false
+  sharp: false
+
+# An exception to the global `minimumReleaseAge` supply-chain delay, instead of
+# relaxing it for every dependency: `@mattpiz/tlock-js` is the maintainer's own
+# package.
+minimumReleaseAgeExclude:
+  - "@mattpiz/tlock-js"

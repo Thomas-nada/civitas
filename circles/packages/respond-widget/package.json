@@ -1,0 +1,83 @@
+{
+  "name": "cardano-tessera-respond",
+  "version": "0.9.0",
+  "description": "The embeddable <tessera-respond> custom element: renders the CIP-179 answering UI from a survey definition + responder identity, validates and (for sealed surveys) timelock-encrypts in-widget, and emits a ready-to-attach label-17 payload back to the host. Framework-agnostic; wallets, chain reads, and submission stay host-side.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mpizenberg/Tessera.git",
+    "directory": "packages/respond-widget"
+  },
+  "homepage": "https://github.com/mpizenberg/Tessera/tree/main/packages/respond-widget#readme",
+  "bugs": "https://github.com/mpizenberg/Tessera/issues",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./element": {
+      "types": "./src/element.tsx",
+      "import": "./src/element.tsx"
+    },
+    "./theme": {
+      "types": "./src/theme.ts",
+      "import": "./src/theme.ts"
+    },
+    "./artifact": {
+      "types": "./dist/tessera-respond.es.d.ts",
+      "import": "./dist/tessera-respond.es.js"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/tessera-respond.es.d.ts",
+        "import": "./dist/tessera-respond.es.js"
+      },
+      "./artifact": {
+        "types": "./dist/tessera-respond.es.d.ts",
+        "import": "./dist/tessera-respond.es.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && pnpm run dts",
+    "dts": "rolldown -c rolldown.dts.config.ts",
+    "prepublishOnly": "pnpm run build && node ../../scripts/check-publishable.mjs",
+    "type-check": "tsc -p tsconfig.json",
+    "test": "pnpm run build && vitest run"
+  },
+  "keywords": [
+    "cardano",
+    "cip-179",
+    "survey",
+    "poll",
+    "custom-element",
+    "web-component",
+    "governance"
+  ],
+  "devDependencies": {
+    "@evolution-sdk/evolution": "^0.8.0",
+    "@mattpiz/tlock-js": "0.10.0",
+    "@types/node": "^26.6.6",
+    "cardano-tessera-respond-core": "workspace:*",
+    "cardano-tessera-respond-ui": "workspace:*",
+    "cip-179": "workspace:*",
+    "happy-dom": "^21.0.4",
+    "rolldown": "1.3.0",
+    "rolldown-plugin-dts": "^0.30.0",
+    "solid-element": "^1.9.2",
+    "solid-js": "^1.9.18",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.6",
+    "vite-plugin-solid": "^2.11.15",
+    "vitest": "^5.1.0"
+  }
+}

@@ -1,0 +1,122 @@
+import { describe, expect, it } from "vitest";
+import type { AnswerItem, SurveyDefinition } from "cip-179";
+import { initDraft } from "cardano-tessera-respond-core";
+
+import {
+  circleOfAnswers,
+  circleOfDrafts,
+  circleOfExternal,
+  circleSpec,
+  shareOf,
+} from "./circle";
+
+const def = {
+  questions: [
+    {
+      type: "rating",
+      prompt: "Amounts",
+      options: { type: "options", labels: ["A", "B", "C"] },
+      scale: { type: "numeric", constraints: { min: 0n, max: 400n } },
+      requireAll: true,
+    },
+    {
+      type: "numericRange",
+      prompt: "Total",
+      constraints: { min: 0n, max: 700n, step: 10n },
+    },
+  ],
+} as unknown as SurveyDefinition;
+
+describe("circleSpec", () => {
+  it("reads the amounts and total questions", () => {
+    expect(circleSpec(def)).toEqual({
+      amounts: 0,
+      labels: ["A", "B", "C"],
+      total: 1,
+    });
+  });
+
+  it("is null without a numeric-grid rating question", () => {
+    expect(
+      circleSpec({
+        questions: [def.questions[1]],
+      } as unknown as SurveyDefinition),
+    ).toBeNull();
+  });
+});
+
+describe("circleOfAnswers", () => {
+  const spec = circleSpec(def)!;
+
+  it("sums the amounts and lists them largest first", () => {
+    const answers: AnswerItem[] = [
+      {
+        type: "rating",
+        questionIndex: 0,
+        ratings: [
+          { optionIndex: 2, rating: 50n },
+          { optionIndex: 0, rating: 150n },
+          { optionIndex: 1, rating: 0n },
+        ],
+      },
+    ];
+    expect(circleOfAnswers(spec, answers)).toEqual({
+      slices: [
+        { option: 0, label: "A", value: 150 },
+        { option: 2, label: "C", value: 50 },
+        { option: 1, label: "B", value: 0 },
+      ],
+      total: 200,
+    });
+  });
+
+  it("falls back to the bare total", () => {
+    expect(
+      circleOfAnswers(spec, [
+        { type: "numeric", questionIndex: 1, value: 300n },
+      ]),
+    ).toEqual({ slices: [], total: 300 });
+  });
+
+  it("is null when neither question is answered", () => {
+    expect(circleOfAnswers(spec, [])).toBeNull();
+  });
+});
+
+describe("circleOfDrafts", () => {
+  const spec = circleSpec(def)!;
+
+  it("draws the amounts entered so far", () => {
+    const drafts = def.questions.map(initDraft);
+    expect(circleOfDrafts(spec, drafts)).toBeNull();
+    drafts[0] = {
+      skipped: false,
+      value: { type: "rating", ratings: [120n, null, 30n] },
+    };
+    expect(circleOfDrafts(spec, drafts)?.total).toBe(150);
+  });
+});
+
+describe("shareOf", () => {
+  it("is the fraction of the total, and zero of nothing", () => {
+    expect(shareOf(85, 340)).toBe(0.25);
+    expect(shareOf(1, 0)).toBe(0);
+  });
+});
+
+describe("circleOfExternal", () => {
+  it("gives a matching category its option and numbers the rest past the palette", () => {
+    const circle = circleOfExternal(circleSpec(def)!, {
+      author: "X",
+      postUrl: null,
+      total: null,
+      slices: [
+        { domain: null, label: "Reserve", value: 10 },
+        { domain: "b", label: "Mine", value: 30 },
+      ],
+    });
+    expect(circle.total).toBe(40);
+    expect(circle.slices[0]).toEqual({ option: 1, label: "Mine", value: 30 });
+    expect(circle.slices[1]!.option).toBeGreaterThanOrEqual(7);
+  });
+});

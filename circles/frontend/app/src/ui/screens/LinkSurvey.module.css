@@ -1,0 +1,120 @@
+/*
+ * The LinkSurvey screen. The step layout (stepHead / card / label / hint /
+ * actionRow) lives in LinkAnchorSection.module.css, with the hosting step
+ * this screen embeds, and is imported from there.
+ */
+
+.main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 22px 24px 90px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+
+.lead {
+  margin: 12px 0 0;
+}
+.lead b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.sectionNote {
+  margin: 10px 2px 0;
+}
+
+.flush {
+  margin: 0;
+}
+
+/* The survey being linked: its title, above the ref line. */
+.surveyTitle {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+/* Step one: the two entry choices, side by side until the viewport is
+   narrow. */
+.choiceRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.choiceBtn {
+  flex: 1 1 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  background: var(--card);
+  border: 1px solid var(--control-line);
+  border-radius: var(--r-md);
+  padding: 13px 15px;
+}
+.choiceBtn:hover {
+  border-color: var(--ink);
+}
+
+.choiceTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--gov);
+}
+
+.startOver {
+  margin-top: 12px;
+}
+
+.formField {
+  display: block;
+  margin-top: 14px;
+}
+.formField:first-child {
+  margin-top: 0;
+}
+
+.formArea {
+  resize: vertical;
+  min-height: 72px;
+}
+
+.fileInput {
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.submitRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.submittedTitle {
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.txLine {
+  font-family: var(--code);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.submittedHint {
+  margin: 8px 0 0;
+}

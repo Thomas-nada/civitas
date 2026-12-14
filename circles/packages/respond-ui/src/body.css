@@ -1,0 +1,1055 @@
+/*
+ * The styles of respond-ui's components, for both hosts. The widget reads
+ * this file as text, class names literal; the app through a CSS module that
+ * imports it, which scopes them.
+ *
+ * Colours, fonts and radii are the widget's public --tessera-* tokens; each
+ * host defines them. No `composes`: the widget reads plain CSS.
+ */
+
+/* --- Shared card ---------------------------------------------------------- */
+
+.card {
+  background: var(--tessera-card);
+  border: 1px solid var(--tessera-line);
+  border-radius: var(--tessera-r-sm);
+  padding: 20px 22px;
+  margin-top: 12px;
+}
+
+/* --- Progress squares, one per question ----------------------------------- */
+
+/* Their box, font size and lines come with the squares, from the count. */
+.sq {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--tessera-control-line);
+  border-radius: 25%;
+  background: var(--tessera-card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--tessera-mono);
+  font-size: inherit;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--tessera-muted);
+  cursor: pointer;
+}
+
+.sqLong {
+  font-size: 0.8em;
+  letter-spacing: -0.06em;
+}
+
+.sqUnseen {
+  background: var(--tessera-line);
+}
+
+.sqPassed {
+  border: 1.5px solid var(--tessera-muted);
+  color: var(--tessera-muted);
+}
+
+.sqAnswered {
+  background: var(--tessera-accent);
+  border-color: var(--tessera-accent);
+  color: var(--tessera-on-accent);
+}
+
+.sqSkipped {
+  border: 1.5px solid var(--tessera-accent);
+  color: var(--tessera-accent);
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.8px),
+    var(--tessera-accent-line) calc(50% - 0.8px) calc(50% + 0.8px),
+    transparent calc(50% + 0.8px)
+  );
+}
+
+.sqUnfinished {
+  border: 1.5px solid var(--tessera-accent);
+  color: var(--tessera-ink);
+  background: linear-gradient(
+    to top,
+    var(--tessera-accent-line) 50%,
+    var(--tessera-card) 50%
+  );
+}
+
+/* Not a button: a faint dot keeps the question's place. */
+.sqHidden {
+  border: none;
+  background: none;
+  cursor: default;
+}
+
+.sqHidden::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--tessera-muted);
+}
+
+/* Over the square's own border, and within the 4px gap to the next square */
+.sq[aria-current="step"]::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: solid var(--tessera-ink);
+  border-width: 3px;
+  border-radius: 30%;
+  box-shadow: 1px 1px var(--tessera-ink);
+  pointer-events: none;
+}
+
+/* Further out than the current question's ring, so the two differ by more
+   than colour. */
+.sq:focus-visible {
+  outline: 2px solid var(--tessera-accent);
+  outline-offset: 5px;
+}
+
+/* --- Question card -------------------------------------------------------- */
+
+.qHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.qHeadLeft {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.qChip {
+  font-family: var(--tessera-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tessera-accent);
+  background: var(--tessera-accent-bg);
+  border-radius: var(--tessera-r-chip);
+  padding: 5px 8px;
+}
+
+.qType {
+  font-family: var(--tessera-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tessera-muted);
+}
+
+.qRequired {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--tessera-danger);
+  background: var(--tessera-danger-bg);
+  border-radius: var(--tessera-r-3xs);
+  padding: 2px 6px;
+}
+
+.skipBtn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: var(--tessera-r-chip);
+  padding: 6px 12px;
+  border: 1px solid var(--tessera-line);
+  background: var(--tessera-card);
+  color: var(--tessera-muted);
+}
+
+.skipBtnOn {
+  border: 1px solid var(--tessera-accent);
+  background: var(--tessera-accent-bg);
+  color: var(--tessera-accent);
+}
+
+.qPrompt {
+  font-family: var(--tessera-serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.28;
+  margin: 11px 0 0;
+  color: var(--tessera-ink);
+}
+
+/* Script moves focus to the prompt to mark the question reached, to the skip
+   confirmation's text, and a click to the card or a rating's levels where
+   Safari gives the clicked control none. None is a control, and the card
+   marks it instead of a ring. */
+.card:focus,
+.qPrompt:focus,
+.ratingLevels:focus,
+.skipConfirmText:focus {
+  outline: none;
+}
+
+/* Every control's ring; a choice's input is hidden, so its row carries it. */
+.card :focus-visible:not(.qPrompt, .ratingLevels),
+.card :has(> .choiceInput:focus-visible) {
+  outline: 2px solid var(--tessera-accent);
+  outline-offset: 2px;
+}
+
+/* The question holding keyboard focus, itself or within. */
+.card:focus-visible,
+.card:has(:focus-visible) {
+  border-color: var(--tessera-accent);
+}
+
+.qSkipped {
+  font-size: 12.5px;
+  color: var(--tessera-muted);
+  margin: 12px 0 0;
+  font-style: italic;
+}
+
+.qBody {
+  margin-top: 14px;
+}
+
+/* --- Shortcut keys -------------------------------------------------------- */
+
+/* A key to press, shown only where there are keys: not on a touch screen. */
+.keyBadge {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .keysOn .keyBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    margin-left: auto;
+    border: 1px solid var(--tessera-line);
+    border-radius: var(--tessera-r-3xs);
+    font-family: var(--tessera-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--tessera-muted);
+  }
+}
+
+/* --- Option rows (single choice / multi-select) --------------------------- */
+
+/* Takes the focus, the keys and the checked state; the row around it draws
+   them. Out of the flow, it stays inside its row for a focus scroll. */
+.choiceInput {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.optionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.optionRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  border-radius: var(--tessera-r-control);
+  padding: 11px 13px;
+  border: 1px solid var(--tessera-line);
+  background: var(--tessera-card);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--tessera-ink);
+}
+
+.optionRowOn {
+  border: 1px solid var(--tessera-accent);
+  background: var(--tessera-accent-bg);
+}
+
+.radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--tessera-control-line);
+  background: var(--tessera-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.radioOn {
+  border: none;
+  background: var(--tessera-accent);
+}
+
+.radioDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tessera-on-accent);
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 2px solid var(--tessera-control-line);
+  background: var(--tessera-card);
+  color: var(--tessera-on-accent);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.checkboxOn {
+  border: none;
+  background: var(--tessera-accent);
+}
+
+/* Two columns when each gets 260px, else one; the 8px is the gap. */
+.multiGrid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(260px, (100% - 8px) / 2)), 1fr)
+  );
+  gap: 8px;
+}
+
+.multiCount {
+  font-family: var(--tessera-mono);
+  font-size: 11px;
+  color: var(--tessera-muted);
+  margin-top: 10px;
+}
+
+/* --- Ranking -------------------------------------------------------------- */
+
+.rankedList {
+  margin-bottom: 10px;
+}
+
+.rankedRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: var(--tessera-accent-bg);
+  border: 1px solid var(--tessera-accent-line);
+  border-radius: var(--tessera-r-control);
+  padding: 9px 11px;
+  margin-bottom: 7px;
+}
+
+.rankNum {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--tessera-accent);
+  color: var(--tessera-on-accent);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.rankLabel {
+  font-size: 14.5px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.rankBtn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--tessera-r-xs);
+  border: 1px solid var(--tessera-accent-line);
+  background: var(--tessera-card);
+  color: var(--tessera-accent);
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1;
+  flex: none;
+}
+
+.rankBtnDanger {
+  border: 1px solid var(--tessera-danger-line);
+  color: var(--tessera-danger);
+}
+
+.rankPoolHint {
+  font-family: var(--tessera-mono);
+  font-size: 10.5px;
+  color: var(--tessera-muted);
+  margin-bottom: 8px;
+}
+
+.rankPool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.poolBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 1;
+  border-radius: var(--tessera-r-control);
+  padding: 8px 12px;
+  border: 1px solid var(--tessera-line);
+  background: var(--tessera-sunken);
+  color: var(--tessera-body);
+}
+
+.poolBtnDisabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* --- Numeric range -------------------------------------------------------- */
+
+.numHero {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  justify-content: center;
+  margin: 4px 0 14px;
+}
+
+.numValue {
+  font-family: var(--tessera-mono);
+  font-size: 44px;
+  font-weight: 600;
+  color: var(--tessera-accent);
+  letter-spacing: -0.02em;
+}
+
+.rangeFull {
+  width: 100%;
+  accent-color: var(--tessera-accent);
+}
+
+.rangeUnset {
+  accent-color: var(--tessera-muted);
+}
+
+.rangeFullBlock {
+  width: 100%;
+  accent-color: var(--tessera-accent);
+  display: block;
+  cursor: pointer;
+}
+
+.rangeBounds {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--tessera-mono);
+  font-size: 11px;
+  color: var(--tessera-muted);
+  margin-top: 8px;
+}
+
+.numberInput {
+  width: 100%;
+  border: 1px solid var(--tessera-control-line);
+  border-radius: var(--tessera-r-control);
+  padding: 12px 14px;
+  font-family: var(--tessera-mono);
+  font-size: 15px;
+  color: var(--tessera-ink);
+  background: var(--tessera-card);
+  box-sizing: border-box;
+}
+
+/* --- Points allocation ---------------------------------------------------- */
+
+.pointsHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pointsRemainLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tessera-muted);
+}
+
+.pointsRemain {
+  font-family: var(--tessera-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tessera-accent);
+}
+
+.pointsRemainDone {
+  color: var(--tessera-ok);
+}
+
+.pointsRow {
+  margin-bottom: 13px;
+}
+
+.pointsRowHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.pointsOptLabel {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.pointsControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--tessera-r-xs);
+  border: 1px solid var(--tessera-control-line);
+  background: var(--tessera-card);
+  color: var(--tessera-accent);
+  font-size: 17px;
+  cursor: pointer;
+  line-height: 1;
+  flex: none;
+}
+
+.pointsInput {
+  min-width: 52px;
+  border: 1px solid var(--tessera-control-line);
+  border-radius: var(--tessera-r-xs);
+  padding: 5px 4px;
+  font-family: var(--tessera-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tessera-ink);
+  background: var(--tessera-card);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.pointsFooter {
+  font-family: var(--tessera-mono);
+  font-size: 11px;
+  color: var(--tessera-muted);
+}
+
+/* --- Rating --------------------------------------------------------------- */
+
+.ratingList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* An item's levels keep to the right edge, on its line or on one of their
+   own, so they line up with the other items'. */
+.ratingRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--tessera-line);
+  flex-wrap: wrap;
+}
+
+.ratingOptLabel {
+  margin-right: auto;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.ratingNumberInput {
+  width: 120px;
+  border: 1px solid var(--tessera-control-line);
+  border-radius: var(--tessera-r-control);
+  padding: 12px 14px;
+  font-family: var(--tessera-mono);
+  font-size: 15px;
+  color: var(--tessera-ink);
+  background: var(--tessera-card);
+  box-sizing: border-box;
+}
+
+.ratingLevels {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ratingBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  border-radius: var(--tessera-r-xs);
+  border: 1px solid var(--tessera-line);
+  background: var(--tessera-card);
+  color: var(--tessera-body);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 8px;
+}
+
+.ratingBtnOn {
+  border: 1px solid var(--tessera-accent);
+  background: var(--tessera-accent);
+  color: var(--tessera-on-accent);
+}
+
+.ratHint {
+  font-size: 11.5px;
+  color: var(--tessera-muted);
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* --- Custom --------------------------------------------------------------- */
+
+.customSchema {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--tessera-sunken);
+  border-radius: var(--tessera-r-control);
+  padding: 11px 13px;
+  margin-bottom: 11px;
+}
+
+.customSchemaTag {
+  font-family: var(--tessera-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--tessera-muted);
+  background: var(--tessera-card);
+  border-radius: var(--tessera-r-3xs);
+  padding: 3px 7px;
+}
+
+.customSchemaUri {
+  font-family: var(--tessera-mono);
+  font-size: 11.5px;
+  color: var(--tessera-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.customInput {
+  width: 100%;
+  border: 1px solid var(--tessera-control-line);
+  border-radius: var(--tessera-r-control);
+  padding: 13px 14px;
+  font-family: inherit;
+  font-size: 14.5px;
+  color: var(--tessera-ink);
+  background: var(--tessera-card);
+  line-height: 1.45;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.customBytes {
+  font-family: var(--tessera-mono);
+  font-size: 11.5px;
+  color: var(--tessera-muted);
+  text-align: right;
+  margin: 6px 0 0;
+}
+
+.customBytesOver {
+  color: var(--tessera-danger);
+}
+
+.customHint {
+  font-size: 11.5px;
+  color: var(--tessera-muted);
+  line-height: 1.45;
+  margin: 9px 0 0;
+}
+
+/* --- What is left (beside the submit button) ----------------------------- */
+
+.leftNote {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.leftGroup {
+  margin-right: 14px;
+}
+
+.leftCall {
+  color: var(--tessera-danger);
+}
+
+.qLink {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--tessera-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* --- Skip confirmation (in place of the submit row) ----------------------- */
+
+.skipConfirm {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.skipConfirmText {
+  flex: 1 1 16rem;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.skipConfirmActions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.goToBtn,
+.skipFinishBtn {
+  border-radius: var(--tessera-r-md);
+  padding: 13px 18px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.goToBtn {
+  background: var(--tessera-card);
+  color: var(--tessera-ink);
+  border: 1px solid var(--tessera-line);
+}
+
+.skipFinishBtn {
+  background: var(--tessera-accent);
+  color: var(--tessera-on-accent);
+  border: 1px solid var(--tessera-accent);
+}
+
+/* --- Survey header -------------------------------------------------------- */
+
+.header {
+  border-bottom: 1px solid var(--tessera-line);
+  padding: 14px 2px 20px;
+  margin-top: 6px;
+}
+
+.headerTitle {
+  font-family: var(--tessera-serif);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  line-height: 1.16;
+  margin: 0;
+  color: var(--tessera-ink);
+}
+
+.headerDesc {
+  font-size: 14.5px;
+  color: var(--tessera-muted);
+  line-height: 1.55;
+  margin: 8px 0 0;
+}
+
+.roleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.roleRowLabel {
+  font-family: var(--tessera-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tessera-muted);
+}
+
+.rolePick {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--tessera-control-line);
+  background: var(--tessera-sunken);
+  color: var(--tessera-muted);
+}
+
+.rolePickOn {
+  font-weight: 700;
+  border: 1px solid var(--tessera-accent);
+  background: var(--tessera-accent);
+  color: var(--tessera-on-accent);
+}
+
+/* --- Banners -------------------------------------------------------------- */
+
+.respondedBanner,
+.cardBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  border-radius: 13px;
+  padding: 13px 16px;
+  margin-top: 14px;
+}
+
+.respondedBanner {
+  background: var(--tessera-ok-bg);
+  border: 1px solid var(--tessera-ok-line);
+}
+
+.respondedCheck {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tessera-ok);
+  color: var(--tessera-on-accent);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-top: 1px;
+}
+
+.bannerBody {
+  flex: 1;
+}
+
+.respondedTitle {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tessera-ok);
+}
+
+.respondedText {
+  font-size: 12.5px;
+  color: var(--tessera-ok);
+  line-height: 1.45;
+  margin-top: 3px;
+}
+
+.cardBanner {
+  background: var(--tessera-card);
+  border: 1px solid var(--tessera-line);
+}
+
+.bannerIcon {
+  font-size: 15px;
+  color: var(--tessera-warn);
+  margin-top: 1px;
+}
+
+.bannerTitle {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--tessera-muted);
+}
+
+.bannerText {
+  font-size: 12.5px;
+  color: var(--tessera-muted);
+  line-height: 1.5;
+  margin-top: 3px;
+}
+
+/* --- Notice --------------------------------------------------------------- */
+
+.notice {
+  background: var(--tessera-card);
+  border: 1px solid var(--tessera-line);
+  border-radius: var(--tessera-r-card);
+  padding: 26px 24px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.noticeWarn {
+  border: 1px solid var(--tessera-warn-line);
+}
+
+.noticeTitle {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--tessera-ink);
+}
+
+.noticeTitleWarn {
+  color: var(--tessera-warn);
+}
+
+.noticeBody {
+  font-size: 13.5px;
+  color: var(--tessera-muted);
+  line-height: 1.55;
+  margin: 8px auto 0;
+  max-width: 460px;
+}
+
+/* --- Ineligible panel ----------------------------------------------------- */
+
+.ineligibleTitle {
+  font-size: 17px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.ineligibleLead {
+  font-size: 13.5px;
+  color: var(--tessera-muted);
+  line-height: 1.55;
+  margin: 7px 0 0;
+}
+
+.ineligibleList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.ineligibleRow {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.roleChip {
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 3px 9px;
+  flex: none;
+}
+
+.roleDesc {
+  font-size: 12.5px;
+  color: var(--tessera-muted);
+  line-height: 1.5;
+}
+
+.notClaimable {
+  color: var(--tessera-warn);
+  font-weight: 600;
+}
+
+/* --- The hosts' own markup: question column and submit row ---------------- */
+
+.questionList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.submitStatus {
+  flex: 1 1 16rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.replacesNote {
+  font-family: var(--tessera-mono);
+  font-size: 11px;
+  color: var(--tessera-ok);
+}
+
+.mismatchNote {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tessera-danger);
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: var(--tessera-line);
+  color: var(--tessera-muted);
+  border: none;
+  border-radius: var(--tessera-r-md);
+  padding: 14px 22px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: not-allowed;
+}
+
+.submitBtnEnabled {
+  background: var(--tessera-accent);
+  color: var(--tessera-on-accent);
+  cursor: pointer;
+}
+
+.submitArrow {
+  font-size: 15px;
+}

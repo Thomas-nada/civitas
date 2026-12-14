@@ -1,0 +1,549 @@
+/* ---------------------------------------------------------------------------
+ * Card shell (shared by histogram / rating / custom)
+ * ------------------------------------------------------------------------- */
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cardHeadLeft {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.cardTitle {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.28;
+  margin: 11px 0 0;
+  color: var(--ink);
+}
+/* ---------------------------------------------------------------------------
+ * Histogram card
+ * ------------------------------------------------------------------------- */
+.histStats {
+  display: flex;
+  gap: 18px;
+  margin-top: 6px;
+}
+.histStat {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.histStatValue {
+  font-weight: 600;
+  color: var(--accent);
+}
+.histBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  height: 130px;
+  margin-top: 14px;
+}
+.histCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.histCount {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.histColTrack {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+/* Bar height is computed (`${pct}%`), bridged as an inline CSS var. */
+.histBar {
+  width: 100%;
+  height: var(--hist-h);
+  background: var(--accent);
+  border-radius: var(--r-3xs) var(--r-3xs) 0 0;
+  min-height: 2px;
+}
+.histLabel {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--body);
+}
+/* ---------------------------------------------------------------------------
+ * Rating card
+ * ------------------------------------------------------------------------- */
+.ratingLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 14px;
+}
+.ratingLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.ratingLegendIndex {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+.ratingRows {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ratingRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ratingRowLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--body);
+  width: 120px;
+  flex: none;
+}
+.ratingTrack {
+  flex: 1;
+  height: 13px;
+  border-radius: var(--r-pill);
+  background: var(--sunken);
+  overflow: hidden;
+}
+/* Width is computed (`${pctOf(...)}%`), bridged as an inline CSS var. */
+.ratingBar {
+  width: var(--rating-pct);
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--r-pill);
+}
+.ratingAvg {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  width: 108px;
+  text-align: right;
+}
+/* ---------------------------------------------------------------------------
+ * Custom card
+ * ------------------------------------------------------------------------- */
+.customCount {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin-top: 14px;
+}
+.customCountValue {
+  font-family: var(--mono);
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.customCountLabel {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.customSamples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.customSample {
+  font-size: 13px;
+  color: var(--body);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: var(--r-chip);
+  padding: 7px 11px;
+}
+/* ---------------------------------------------------------------------------
+ * No data
+ * ------------------------------------------------------------------------- */
+.noData {
+  margin: 14px 0 0;
+}
+/* ---------------------------------------------------------------------------
+ * Exclusion panel
+ * ------------------------------------------------------------------------- */
+.exclPanel {
+  margin-top: 12px;
+  border: 1px solid var(--warn-line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.exclHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+.exclHeadTitle {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.exclHeadNote {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.exclBody {
+  background: var(--card);
+  padding: 4px 16px 14px;
+}
+.exclRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.exclRowMain {
+  flex: 1;
+  min-width: 0;
+}
+.exclRowLabel {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--body);
+}
+.exclRowHint {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+/* The bar is warn on warn-bg: that pair holds 4.5:1, so the mark reads. */
+.exclTrack {
+  width: 120px;
+  flex: none;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--warn-bg);
+  overflow: hidden;
+}
+/* Width is computed (`${pct}%`), bridged as an inline CSS var. */
+.exclBar {
+  width: var(--excl-pct);
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--warn);
+}
+.exclCount {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--warn);
+  width: 28px;
+  text-align: right;
+  flex: none;
+}
+.exclFootnote {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 11px 0 0;
+}
+.exclCode {
+  font-family: var(--code);
+  font-size: 11px;
+}
+/* ---------------------------------------------------------------------------
+ * Individual responses
+ * ------------------------------------------------------------------------- */
+.individual {
+  margin-top: 26px;
+}
+.individualCount {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.caret {
+  font-size: 9px;
+}
+.individualList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.showMore {
+  margin-top: 12px;
+}
+/* ---------------------------------------------------------------------------
+ * Response card
+ * ------------------------------------------------------------------------- */
+.responseCard {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 13px 15px;
+  background: var(--card);
+}
+.responseHead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+/* Role chip colors come from `roleColors()`, bridged as inline CSS vars. */
+.responseRole {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--role-color);
+  background: var(--role-bg);
+  border-radius: var(--r-2xs);
+  padding: 2.5px 8px;
+  flex: none;
+}
+.responseCred {
+  font-family: var(--code);
+  font-size: 11px;
+  color: var(--muted);
+}
+/* Both carry margin-left:auto to push the trailing cluster right: the
+   rationale link is optional, and when both show only the first takes the
+   free space. */
+.responseRationale {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.responseReport {
+  font-size: 11.5px;
+}
+.responseTx {
+  margin-left: auto;
+  font-family: var(--code);
+  font-size: 10.5px;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.responseSealed {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.responseAnswers {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 11px;
+}
+.responseAnswer {
+  display: flex;
+  gap: 10px;
+}
+.responseAnswerQ {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  flex: none;
+  padding-top: 1px;
+}
+.responseAnswerMain {
+  min-width: 0;
+}
+.responseAnswerPrompt {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.responseAnswerValue {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--body);
+  line-height: 1.45;
+  margin-top: 1px;
+}
+/* ---------------------------------------------------------------------------
+ * Results body
+ * ------------------------------------------------------------------------- */
+.countedRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.countedDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-pill);
+  background: var(--ok);
+}
+.exportBtn {
+  margin-left: auto;
+}
+.artifactActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.incomplete {
+  margin-top: 10px;
+  padding: 9px 13px;
+  border: 1px solid var(--warn-line);
+  background: var(--warn-bg);
+  border-radius: var(--r-md);
+  font-size: 12.5px;
+  color: var(--warn);
+}
+.disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 12px 15px;
+  margin-top: 14px;
+}
+.disclaimerBadge {
+  flex: none;
+  margin-top: 1px;
+}
+.disclaimerText {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.disclaimerText b {
+  font-weight: 500;
+  color: var(--body);
+}
+.weightedRoleHead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 22px 0 4px;
+}
+.weightedRoleMeta {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.roleFilterRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 6px;
+  flex-wrap: wrap;
+}
+.roleCount {
+  font-family: var(--mono);
+  margin-left: 6px;
+}
+.questionResults {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+.tallyFootnote {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  margin: 22px 0 0;
+  line-height: 1.6;
+}
+/* ---------------------------------------------------------------------------
+ * Sealed state notice
+ * ------------------------------------------------------------------------- */
+.sealedNotice {
+  margin-top: 16px;
+  text-align: center;
+}
+.sealedNoticeTitle {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.sealedNoticeTitleWarn {
+  color: var(--warn);
+}
+.sealedNoticeBody {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 8px auto 0;
+  max-width: 460px;
+}
+.sealedNoticeAction {
+  margin-top: 16px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Bars, the body most result cards render
+ * ------------------------------------------------------------------------- */
+.bars {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.barHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+.barLabel {
+  font-size: 13.5px;
+  color: var(--body);
+  font-weight: 500;
+}
+.barMeta {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.barTrack {
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--sunken);
+  overflow: hidden;
+}
+/* Fill width is a computed percentage, bridged via the --pct custom property. */
+.barFill {
+  height: 100%;
+  width: var(--pct);
+  background: var(--accent);
+  border-radius: var(--r-pill);
+}
+
+/* Marks a figure recomputed locally rather than read from the artifact. */
+.derived {
+  align-self: flex-start;
+}

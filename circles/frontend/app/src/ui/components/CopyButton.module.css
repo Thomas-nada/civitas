@@ -1,0 +1,12 @@
+.copy {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* On the icon, not the button, so a caller's replacement class keeps it. */
+.icon {
+  vertical-align: -1px;
+  margin-right: 6px;
+}

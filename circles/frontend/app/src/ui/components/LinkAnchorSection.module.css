@@ -1,0 +1,98 @@
+/*
+ * The hosting half of the link tool. Also the home of the step layout
+ * (stepHead / card / label / hint / actionRow), which the LinkSurvey screen
+ * imports for its own steps.
+ */
+
+.stepHead {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 28px 2px 0;
+}
+
+.card {
+  margin-top: 10px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.hint {
+  margin: 10px 0 0;
+}
+
+.loadedName {
+  font-family: var(--code);
+  font-size: 13px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+
+.problemsTitle {
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.problemsList {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.surveyRef {
+  font-family: var(--code);
+  font-size: 13px;
+  word-break: break-all;
+  color: var(--ink);
+}
+
+.refIndex {
+  color: var(--muted);
+}
+
+.actionRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.hashValue {
+  font-family: var(--code);
+  font-size: 13px;
+  word-break: break-all;
+  color: var(--gov);
+  margin-bottom: 12px;
+}
+
+.code {
+  margin: 0;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  padding: 13px 14px;
+  font-family: var(--code);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--body);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.urlField {
+  display: block;
+  margin-top: 16px;
+}
+
+.urlInput {
+  font-family: var(--code);
+  font-size: 14px;
+}

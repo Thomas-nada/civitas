@@ -2,7 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { URL } = require("url");
+const { URL, pathToFileURL } = require("url");
 const surveys = require("./lib/surveys");
 const { handleAdventProgress } = require("./lib/adventProgress");
 // BLAKE2b — pure JS, RFC 7693, no external deps. `outlen` is the digest length
@@ -8313,7 +8313,11 @@ async function adventKoios(req, res, url, net, rest) {
   }
 }
 
-function serveAdvent(req, res, url) {
+/**
+ * Serves a Vite app built into `dist` and mounted at `prefix`: its files, and
+ * its page for any other address so the app's own router can take it.
+ */
+function serveBuiltApp(req, res, url, { prefix, dist, missing }) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD" });
     res.end();
@@ -8321,14 +8325,14 @@ function serveAdvent(req, res, url) {
   }
   let rel;
   try {
-    rel = decodeURIComponent(url.pathname.slice(ADVENT_PREFIX.length)) || "index.html";
+    rel = decodeURIComponent(url.pathname.slice(prefix.length)) || "index.html";
   } catch {
     res.writeHead(400);
     res.end("Bad Request");
     return;
   }
-  const filePath = path.join(ADVENT_DIST_PATH, rel);
-  if (!filePath.startsWith(ADVENT_DIST_PATH + path.sep)) {
+  const filePath = path.join(dist, rel);
+  if (!filePath.startsWith(dist + path.sep)) {
     res.writeHead(403);
     res.end("Forbidden");
     return;
@@ -8345,21 +8349,29 @@ function serveAdvent(req, res, url) {
   };
   fs.readFile(filePath, (error, content) => {
     if (!error) return send(filePath, content);
-    // Unknown file-like paths are a 404; anything else gets the calendar's page.
+    // Unknown file-like paths are a 404; anything else gets the app's page.
     if (path.extname(rel)) {
       res.writeHead(404);
       res.end("Not Found");
       return;
     }
-    const index = path.join(ADVENT_DIST_PATH, "index.html");
+    const index = path.join(dist, "index.html");
     fs.readFile(index, (idxErr, idx) => {
       if (idxErr) {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-        res.end("The advent calendar hasn't been built on this server (npm run build:advent).");
+        res.end(missing);
         return;
       }
       send(index, idx);
     });
+  });
+}
+
+function serveAdvent(req, res, url) {
+  serveBuiltApp(req, res, url, {
+    prefix: ADVENT_PREFIX,
+    dist: ADVENT_DIST_PATH,
+    missing: "The advent calendar hasn't been built on this server (npm run build:advent).",
   });
 }
 
@@ -8381,9 +8393,71 @@ function handleAdvent(req, res, url) {
   return true;
 }
 
+// ── NCL circles (civitasexplorer.com/circles/) ───────────────────────────────
+// The 2027 NCL survey is its own Vite app in ./circles (a rebranded Tessera),
+// built with `npm run build:circles` into ./circles/frontend/app/dist. Three
+// of its addresses need a server: a share link's preview page and image, and
+// the circles collected by other sites. The app's own module answers them
+// (TypeScript, run through Node's type stripping), configured with what the
+// build wrote to dist/deployment.json so server and bundle agree.
+const CIRCLES_PREFIX = "/circles/";
+const CIRCLES_APP_PATH = path.join(__dirname, "circles", "frontend", "app");
+const CIRCLES_DIST_PATH = path.join(CIRCLES_APP_PATH, "dist");
+const CIRCLES_MISSING = "The NCL circles app hasn't been built on this server (npm run build:circles).";
+let circlesRoutesPromise = null;
+function circlesRoutes() {
+  if (!circlesRoutesPromise) {
+    circlesRoutesPromise = (async () => {
+      const deployment = JSON.parse(
+        await fs.promises.readFile(path.join(CIRCLES_DIST_PATH, "deployment.json"), "utf8")
+      );
+      const routes = await import(pathToFileURL(path.join(CIRCLES_APP_PATH, "share", "routes.ts")).href);
+      return routes.circlesRoutes({ backend: deployment.indexerUrl, base: CIRCLES_PREFIX.slice(0, -1) });
+    })();
+    // A failed load (the app not built yet) is retried on the next request.
+    circlesRoutesPromise.catch(() => {
+      circlesRoutesPromise = null;
+    });
+  }
+  return circlesRoutesPromise;
+}
+
+/** True when the request was handled as part of the NCL circles app. */
+function handleCircles(req, res, url) {
+  if (url.pathname === "/circles") {
+    res.writeHead(301, { Location: CIRCLES_PREFIX + url.search });
+    res.end();
+    return true;
+  }
+  if (!url.pathname.startsWith(CIRCLES_PREFIX)) return false;
+  const rest = url.pathname.slice(CIRCLES_PREFIX.length);
+  if (rest === "external-circles.json" || rest.startsWith("share/")) {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, { Allow: "GET, HEAD" });
+      res.end();
+      return true;
+    }
+    circlesRoutes()
+      .then((routes) => routes(req, res))
+      .then((handled) => {
+        if (handled) return;
+        res.writeHead(404);
+        res.end("Not Found");
+      })
+      .catch((e) => {
+        console.warn("[circles]", e?.message || e);
+        if (!res.headersSent) res.writeHead(503, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end(CIRCLES_MISSING);
+      });
+    return true;
+  }
+  serveBuiltApp(req, res, url, { prefix: CIRCLES_PREFIX, dist: CIRCLES_DIST_PATH, missing: CIRCLES_MISSING });
+  return true;
+}
+
 // ── Civitas closes on Dec 1, 2026 00:00 UTC ──────────────────────────────────
-// From then on only the advent calendar (/advent/) stays up: every other page
-// redirects there and the API answers 410 Gone. /api/health keeps working so
+// From then on only the advent calendar (/advent/) and the NCL circles
+// (/circles/) stay up: every other page redirects to the calendar and the API answers 410 Gone. /api/health keeps working so
 // Render's health check stays green. CIVITAS_CLOSES_AT (any date Date.parse
 // understands) moves the moment, e.g. for testing; "never" turns it off.
 const CIVITAS_CLOSES_AT = (() => {
@@ -8399,7 +8473,7 @@ function handleClosed(req, res, url) {
   if (url.pathname === "/api/health") return false;
   if (url.pathname === "/robots.txt") {
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" });
-    res.end("User-agent: *\nAllow: /advent/\nDisallow: /api/\n");
+    res.end("User-agent: *\nAllow: /advent/\nAllow: /circles/\nDisallow: /api/\n");
     return true;
   }
   if (url.pathname.startsWith("/api/")) {
@@ -8417,6 +8491,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
 
   if (handleAdvent(req, res, url)) return;
+  if (handleCircles(req, res, url)) return;
   if (handleClosed(req, res, url)) return;
 
   if (req.method === "OPTIONS" && url.pathname.startsWith("/api/")) {

@@ -1,0 +1,33 @@
+{
+  "name": "tessera-moderation-eval",
+  "version": "0.0.0",
+  "description": "An evaluation set for automated moderation of Tessera's free text: on-chain surveys and responses plus synthetic probes, labelled by harm category and severity. The items live in a separate private repository.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "export": "tsx src/export.ts",
+    "check": "tsx src/check.ts",
+    "review": "tsx src/review.ts",
+    "score": "tsx --env-file-if-exists=.env src/score.ts",
+    "report": "tsx src/report.ts",
+    "subset": "tsx src/subset.ts",
+    "compare": "tsx src/compare.ts",
+    "overview": "tsx src/overview.ts",
+    "type-check": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "cardano-tessera-client": "workspace:*",
+    "cardano-tessera-moderation": "workspace:*",
+    "cip-179": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}
