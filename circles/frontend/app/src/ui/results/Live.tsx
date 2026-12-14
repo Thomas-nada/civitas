@@ -33,6 +33,7 @@ import { SegmentedToggle } from "~/ui/components/SegmentedToggle";
 import { downloadCsv } from "~/util/download";
 import { focusSurvey } from "~/brand";
 import { t, n } from "~/i18n";
+import { questionChip } from "~/ui/circles/label";
 import { responsesCsv, type CsvEntry } from "./export";
 import { QuestionResult, metaFor } from "./Question";
 import {
@@ -224,7 +225,7 @@ export const LiveResults: Component<{
           {(results, i) => (
             <QuestionResult
               q={props.def.questions[i()]}
-              index={i()}
+              label={questionChip(props.def, i())}
               results={results}
               responderCount={shown()!.responderCount}
               meta={metaFor(false)}

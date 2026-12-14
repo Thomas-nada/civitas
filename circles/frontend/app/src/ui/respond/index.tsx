@@ -259,7 +259,7 @@ export const Respond: Component = () => {
   };
 
   return (
-    <RespondContexts>
+    <RespondContexts options={tracks() !== null}>
       <main class={css.main}>
         <A href={`/survey/${encodeURIComponent(key())}`} class={kit.back}>
           {t("respond.backToResults")}

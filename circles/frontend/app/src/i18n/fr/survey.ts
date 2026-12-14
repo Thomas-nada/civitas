@@ -171,7 +171,8 @@ const survey: Messages = {
     "Chaque catégorie accepte de {min} à {max} ada. Hors limites : {options}. La réponse ne peut pas être soumise tant qu'elles ne sont pas modifiées.",
   focusTallyTitle: "Sondage NCL CIP-179",
   circlesOthersTitle: "Autres cercles que nous prenons en compte",
-  circleUnit: "M ada",
+  circleUnit: "millions d'ada",
+  circleOptionChip: "Option {n}",
   circleTrackCategoriesNote: "Vous préférez ne pas utiliser de catégories ?",
   circleTrackToTotal: "Indiquer seulement un total",
   circleTrackTotalNote:
@@ -221,7 +222,6 @@ const survey: Messages = {
     "Ouvrir le document de justification du votant dans un nouvel onglet (non vérifié par hash)",
   responseRationale: "justification",
   responseSealed: "(scellée, pas encore révélée)",
-  responseAnswerQ: "Q{n}",
 
   // Results body — counted/excluded/export
   counted: "{n} comptée(s)",

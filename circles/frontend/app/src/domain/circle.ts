@@ -204,6 +204,12 @@ export function circleTracks(
  * the other is skipped. Picking a track is skipping the other's question, so
  * a restored or prefilled form is on its track without anything else kept.
  */
+/** Whether the survey's questions are two ways to answer, not two questions. */
+export function hasTracks(def: SurveyDefinition): boolean {
+  const spec = circleSpec(def);
+  return spec !== null && circleTracks(def, spec) !== null;
+}
+
 export function trackOf(
   tracks: Record<Track, number>,
   drafts: readonly Draft[],

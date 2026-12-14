@@ -185,7 +185,8 @@ const survey = {
     "Each category takes {min} to {max} ada. Outside that: {options}. The response cannot be submitted until these are changed.",
   focusTallyTitle: "CIP-179 NCL survey",
   circlesOthersTitle: "Other circles we are considering",
-  circleUnit: "M ada",
+  circleUnit: "million ada",
+  circleOptionChip: "Option {n}",
   circleTrackCategoriesNote: "Prefer not to use categories?",
   circleTrackToTotal: "Share a total only",
   circleTrackTotalNote:
@@ -240,8 +241,6 @@ const survey = {
     "Open the voter's rationale document in a new tab (not hash-verified)",
   responseRationale: "rationale",
   responseSealed: "(sealed, not yet revealed)",
-  /** Per-answer question chip: "Q{n}"; {n} is 1-based (data). */
-  responseAnswerQ: "Q{n}",
 
   // Results body — counted/excluded/export
   /** "{n} counted" pill. */

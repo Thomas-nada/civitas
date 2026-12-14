@@ -33,8 +33,22 @@ const bodyClasses = body as BodyClasses;
 const bodiesI18n: I18n = { t, n, d };
 
 /** The contexts respond-ui's components read from, around the whole screen. */
-export const RespondContexts: ParentComponent = (props) => (
-  <I18nContext.Provider value={() => bodiesI18n}>
+/** The form's wording with each question's chip reading as an option. */
+const optionsI18n: I18n = {
+  ...bodiesI18n,
+  t: (key, params) =>
+    key === "respond.questionChip"
+      ? t("survey.circleOptionChip", params)
+      : t(key, params),
+};
+
+export const RespondContexts: ParentComponent<{
+  /** The questions are ways to answer, so each is labelled an option. */
+  options?: boolean;
+}> = (props) => (
+  <I18nContext.Provider
+    value={() => (props.options ? optionsI18n : bodiesI18n)}
+  >
     <ClassesContext.Provider value={bodyClasses}>
       {props.children}
     </ClassesContext.Provider>

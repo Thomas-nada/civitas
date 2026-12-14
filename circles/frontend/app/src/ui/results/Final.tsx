@@ -26,6 +26,7 @@ import { TxNotice } from "~/ui/components/TxNotice";
 import { SegmentedToggle } from "~/ui/components/SegmentedToggle";
 import { downloadCsv, downloadJson } from "~/util/download";
 import { t, n } from "~/i18n";
+import { questionChip } from "~/ui/circles/label";
 import { responsesCsv, type CsvEntry } from "./export";
 import { QuestionResult, metaFor } from "./Question";
 import { RevealNotice, type SealedReveal } from "./Sealed";
@@ -213,7 +214,7 @@ export const FinalResults: Component<{
                     {(results, i) => (
                       <QuestionResult
                         q={props.def.questions[i()]}
-                        index={i()}
+                        label={questionChip(props.def, i())}
                         results={results}
                         responderCount={rv.responderCount}
                         meta={metaFor(rv.votedWeight !== null)}
