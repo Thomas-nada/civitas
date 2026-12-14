@@ -42,12 +42,14 @@ import { networkMismatch, viewStatus } from "~/ui/format";
 import type { WalletIdentity } from "~/wallet/types";
 import { t } from "~/i18n";
 import {
+  amountLimits,
   circleOfDrafts,
   circleSpec,
   circleTracks,
   trackOf,
   type Track,
 } from "~/domain/circle";
+import { AmountLimitsNote } from "~/ui/circles/AmountLimits";
 import { MyCircle } from "~/ui/circles/MyCircle";
 import { TrackChoice } from "~/ui/circles/TrackChoice";
 import { CliDrepEntry, CliPanel } from "./Cli";
@@ -205,6 +207,11 @@ export const Respond: Component = () => {
     const spec = def && circleSpec(def);
     return def && spec ? circleTracks(def, spec) : null;
   });
+  const amountsLimits = createMemo(() => {
+    const def = definition();
+    const spec = def && circleSpec(def);
+    return def && spec ? amountLimits(def, spec, draft.drafts) : null;
+  });
   const track = (): Track | null => {
     const all = tracks();
     return all && trackOf(all, draft.drafts);
@@ -359,6 +366,10 @@ export const Respond: Component = () => {
                   onSeen={draft.markSeen}
                   pastLast={finish.pastLast}
                 />
+
+                <Show when={track() !== "total" && amountsLimits()}>
+                  {(limits) => <AmountLimitsNote limits={limits()} />}
+                </Show>
 
                 <Show when={circleSpec(definition() ?? s().record.definition)}>
                   {(spec) => (

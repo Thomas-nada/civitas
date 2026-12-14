@@ -93,6 +93,38 @@ export function circleOfAnswers(
 }
 
 /** The circle the answers being drafted would draw. */
+/** The span one amount may take, and the options drafted outside it. */
+export interface AmountLimits {
+  readonly min: number;
+  readonly max: number;
+  /** Labels of the options whose drafted amount the survey will not accept. */
+  readonly outside: readonly string[];
+}
+
+export function amountLimits(
+  def: SurveyDefinition,
+  spec: CircleSpec,
+  drafts: readonly Draft[],
+): AmountLimits | null {
+  const q = def.questions[spec.amounts];
+  if (q?.type !== "rating" || q.scale.type !== "numeric") return null;
+  const { min, max, step } = q.scale.constraints;
+  const a = drafts[spec.amounts];
+  const ratings =
+    a && !a.skipped && a.value.type === "rating" ? a.value.ratings : [];
+  const fits = (r: bigint): boolean =>
+    r >= min &&
+    r <= max &&
+    (step === undefined || step <= 0n || (r - min) % step === 0n);
+  return {
+    min: Number(min),
+    max: Number(max),
+    outside: ratings.flatMap((r, i) =>
+      r === null || fits(r) ? [] : [spec.labels[i] ?? String(i + 1)],
+    ),
+  };
+}
+
 export function circleOfDrafts(
   spec: CircleSpec,
   drafts: readonly Draft[],

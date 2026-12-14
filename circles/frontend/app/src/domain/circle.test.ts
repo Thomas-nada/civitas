@@ -3,6 +3,7 @@ import type { AnswerItem, SurveyDefinition } from "cip-179";
 import { initDraft } from "cardano-tessera-respond-core";
 
 import {
+  amountLimits,
   circleOfAmounts,
   circleOfAnswers,
   circleOfDrafts,
@@ -188,5 +189,27 @@ describe("circleOfAmounts", () => {
       slices: [],
       total: 300,
     });
+  });
+});
+
+describe("amountLimits", () => {
+  const spec = circleSpec(def)!;
+  const drafts = (ratings: (bigint | null)[]) => [
+    { skipped: false, value: { type: "rating" as const, ratings } },
+    initDraft(def.questions[1]!),
+  ];
+
+  it("gives the span and nothing outside it for amounts that fit", () => {
+    expect(amountLimits(def, spec, drafts([0n, 400n, null]))).toEqual({
+      min: 0,
+      max: 400,
+      outside: [],
+    });
+  });
+
+  it("names the options drafted outside the span", () => {
+    expect(
+      amountLimits(def, spec, drafts([2341n, 21n, 401n]))!.outside,
+    ).toEqual(["A", "C"]);
   });
 });

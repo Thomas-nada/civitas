@@ -172,6 +172,9 @@ const survey: Messages = {
   combinedVoices: "Cercles comptés",
   combinedSplit:
     "Montant moyen par catégorie, sur les {count} cercles qui utilisent les catégories de ce sondage. Un cercle aux catégories propres ne compte que dans les totaux.",
+  circleLimits: "Chaque catégorie accepte de {min} à {max} ada.",
+  circleLimitsOutside:
+    "Chaque catégorie accepte de {min} à {max} ada. Hors limites : {options}. La réponse ne peut pas être soumise tant qu'elles ne sont pas modifiées.",
   circleMine: "Mon cercle",
   circleMineEmpty: "Saisissez vos montants pour tracer votre cercle.",
   circleTotalOnly: "Un total sans répartition.",
