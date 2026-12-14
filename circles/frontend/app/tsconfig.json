@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2020", "ES2023.Intl", "DOM", "DOM.Iterable"],
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+    "types": ["vite/client", "node"],
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "paths": {
+      "cardano-tessera-core": ["../../packages/core/src/index.ts"],
+      "cardano-tessera-koios": ["../../packages/koios/src/index.ts"],
+      "cardano-tessera-respond-core": [
+        "../../packages/respond-core/src/index.ts"
+      ],
+      "cardano-tessera-respond-ui": ["../../packages/respond-ui/src/index.ts"],
+      "~/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "src",
+    "share",
+    "vite.config.ts",
+    "deployments.ts",
+    "vitest.setup.ts"
+  ]
+}

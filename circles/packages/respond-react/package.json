@@ -1,0 +1,64 @@
+{
+  "name": "cardano-tessera-respond-react",
+  "version": "0.9.0",
+  "description": "React bindings for the <tessera-respond> CIP-179 survey widget: one typed component that registers the element, syncs props as DOM properties, and delivers the tessera:* events as onResponse / onChange / onInvalid callbacks. Works identically on React 18 and 19; SSR-safe.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mpizenberg/Tessera.git",
+    "directory": "packages/respond-react"
+  },
+  "homepage": "https://github.com/mpizenberg/Tessera/tree/main/packages/respond-react#readme",
+  "bugs": "https://github.com/mpizenberg/Tessera/issues",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepublishOnly": "pnpm run build && node ../../scripts/check-publishable.mjs",
+    "type-check": "tsc -p tsconfig.json",
+    "test": "pnpm --filter cardano-tessera-respond build && vitest run && vitest run --config vitest.react18.config.ts"
+  },
+  "keywords": [
+    "cardano",
+    "cip-179",
+    "survey",
+    "poll",
+    "react",
+    "custom-element",
+    "governance"
+  ],
+  "peerDependencies": {
+    "cardano-tessera-respond": "workspace:*",
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "cardano-tessera-respond": "workspace:*",
+    "happy-dom": "^21.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

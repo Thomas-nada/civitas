@@ -1,0 +1,235 @@
+/* Role chip colours come from `roleColors()` as inline custom properties. */
+.page {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 22px 24px 90px;
+}
+.respondCtaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+/* Dev-only secondary CTA to the <tessera-respond> reference-host page. */
+.respondDevCta {
+  border-style: dashed;
+}
+.respondDevTag {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: var(--r-2xs);
+  padding: 2px 6px;
+}
+
+/* --- Owner controls (cancel) --------------------------------------------- */
+.ownerBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 12px 15px;
+  margin-top: 16px;
+}
+.ownerText {
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.5;
+}
+.ownerTextStrong {
+  font-weight: 500;
+  color: var(--ink);
+}
+.confirmRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ownerError {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--danger);
+  word-break: break-word;
+}
+
+/* --- Link to a governance action ----------------------------------------- */
+.linkPanel {
+  margin-top: 12px;
+}
+.linkBody {
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+
+/* --- Header -------------------------------------------------------------- */
+.header {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 2px 20px;
+  margin-top: 6px;
+}
+.headerTop {
+  display: flex;
+  align-items: center;
+}
+.headerTitle {
+  margin-top: 14px;
+}
+.headerDesc {
+  font-size: 15px;
+  color: var(--body);
+  line-height: 1.55;
+  margin: 8px 0 0;
+}
+.govLinkCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--gov-line);
+  border-radius: var(--r-md);
+  padding: 13px 15px;
+  margin-top: 16px;
+}
+.govLinkBadge {
+  flex: none;
+  margin-top: 1px;
+}
+.govLinkMain {
+  flex: 1;
+  min-width: 0;
+}
+.govLinkText {
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.5;
+}
+.govLinkTextStrong {
+  font-weight: 500;
+  color: var(--ink);
+}
+.govLinkActionId {
+  font-family: var(--code);
+  font-size: 12px;
+  color: var(--gov);
+  word-break: break-all;
+}
+.govLinkMeta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+/* Orientation metadata over a plain per-role response count: no percentages
+   or proportional bars, since roles are separate electorates, not slices of
+   one whole. */
+.summary {
+  margin-top: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+}
+.summaryMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+}
+.summaryItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.summaryValue {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.summaryRoles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.summaryRole {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.summaryRoleChip {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--role-color);
+  background: var(--role-bg);
+  border-radius: var(--r-2xs);
+  padding: 2px 8px;
+}
+.summaryRoleCount {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* --- Labels unavailable -------------------------------------------------- */
+.labelsUnavailable {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 15px 17px;
+  margin-top: 14px;
+}
+.labelsIcon {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-chip);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  color: var(--warn);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.labelsMain {
+  flex: 1;
+  min-width: 0;
+}
+.labelsTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.labelsBody {
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.5;
+  margin: 5px 0 0;
+}
+.labelsCode {
+  font-family: var(--code);
+  font-size: 12px;
+}
+
+.report {
+  margin-top: 28px;
+  font-size: 13px;
+}

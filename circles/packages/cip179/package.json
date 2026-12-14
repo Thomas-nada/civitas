@@ -1,0 +1,126 @@
+{
+  "name": "cip-179",
+  "version": "0.7.0",
+  "description": "Reusable TypeScript building blocks for CIP-179 on-chain surveys and polls (label 17): the metadatum codec, pure domain semantics, the reproducible tally artifact, transaction-proof decoding, and the sealed-submission tlock stack.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mpizenberg/Tessera.git",
+    "directory": "packages/cip179"
+  },
+  "homepage": "https://github.com/mpizenberg/Tessera/tree/main/packages/cip179#readme",
+  "bugs": "https://github.com/mpizenberg/Tessera/issues",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./domain": {
+      "types": "./src/domain/index.ts",
+      "import": "./src/domain/index.ts"
+    },
+    "./tally": {
+      "types": "./src/tally/index.ts",
+      "import": "./src/tally/index.ts"
+    },
+    "./content": {
+      "types": "./src/content/index.ts",
+      "import": "./src/content/index.ts"
+    },
+    "./txproof": {
+      "types": "./src/txproof/index.ts",
+      "import": "./src/txproof/index.ts"
+    },
+    "./tlock": {
+      "types": "./src/tlock/index.ts",
+      "import": "./src/tlock/index.ts"
+    },
+    "./evolution": {
+      "types": "./src/evolution/index.ts",
+      "import": "./src/evolution/index.ts"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./domain": {
+        "types": "./dist/domain/index.d.ts",
+        "import": "./dist/domain/index.js"
+      },
+      "./tally": {
+        "types": "./dist/tally/index.d.ts",
+        "import": "./dist/tally/index.js"
+      },
+      "./content": {
+        "types": "./dist/content/index.d.ts",
+        "import": "./dist/content/index.js"
+      },
+      "./txproof": {
+        "types": "./dist/txproof/index.d.ts",
+        "import": "./dist/txproof/index.js"
+      },
+      "./tlock": {
+        "types": "./dist/tlock/index.d.ts",
+        "import": "./dist/tlock/index.js"
+      },
+      "./evolution": {
+        "types": "./dist/evolution/index.d.ts",
+        "import": "./dist/evolution/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "packageManager": "pnpm@10.30.2",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepublishOnly": "pnpm run build && node ../../scripts/check-publishable.mjs",
+    "type-check": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "cardano",
+    "cip-179",
+    "cip-0179",
+    "survey",
+    "poll",
+    "metadata",
+    "governance"
+  ],
+  "dependencies": {
+    "@noble/hashes": "^2.4.0"
+  },
+  "peerDependencies": {
+    "@evolution-sdk/evolution": "^0.8.0",
+    "@mattpiz/tlock-js": "0.10.0"
+  },
+  "peerDependenciesMeta": {
+    "@evolution-sdk/evolution": {
+      "optional": true
+    },
+    "@mattpiz/tlock-js": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@evolution-sdk/evolution": "^0.8.0",
+    "@mattpiz/tlock-js": "0.10.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

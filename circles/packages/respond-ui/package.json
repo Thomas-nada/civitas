@@ -1,0 +1,32 @@
+{
+  "name": "cardano-tessera-respond-ui",
+  "version": "0.1.0",
+  "description": "Shared SolidJS answering UI for CIP-179 surveys: the question card, its per-question body components, the header, banners and notices around them, and their helpers, consumed by both the Tessera app (light DOM + CSS modules) and the <tessera-respond> widget (shadow DOM + literal class names). Their styles are body.css; class names and i18n are injected via context.",
+  "type": "module",
+  "private": true,
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./body.css": "./src/body.css"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "type-check": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "cardano-tessera-respond-core": "workspace:*",
+    "cip-179": "workspace:*",
+    "solid-js": "^1.9.18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+*.tsbuildinfo
+.DS_Store
+plans/
+snapshots/
+target/
+temp/
+backend/moderation-eval/data
+
+# The parent repository ignores `.env.*`; these templates are source.
+!.env.example
+!.env.deploy.example

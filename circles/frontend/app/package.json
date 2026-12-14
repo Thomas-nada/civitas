@@ -1,0 +1,46 @@
+{
+  "name": "tessera-app",
+  "version": "0.1.0",
+  "description": "Tessera \u2014 CIP-179 on-chain surveys & polls frontend (SolidJS)",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@10.30.2",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:preprod": "vite --mode preprod",
+    "build": "vite build --mode preview",
+    "preview": "vite preview --mode preview",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@evolution-sdk/evolution": "^0.8.0",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/orbitron": "^5.3.1",
+    "@mattpiz/tlock-js": "0.10.0",
+    "@noble/hashes": "^2.4.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@solidjs/router": "^1.0.1",
+    "cardano-tessera-client": "workspace:*",
+    "cardano-tessera-core": "workspace:*",
+    "cardano-tessera-koios": "workspace:*",
+    "cardano-tessera-respond": "workspace:*",
+    "cardano-tessera-respond-core": "workspace:*",
+    "cardano-tessera-respond-ui": "workspace:*",
+    "cip-179": "workspace:*",
+    "solid-js": "^1.9.18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "solid-element": "^1.9.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.6",
+    "vite-plugin-solid": "^2.11.15",
+    "vitest": "^5.1.0"
+  }
+}

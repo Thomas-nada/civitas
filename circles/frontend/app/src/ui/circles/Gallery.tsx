@@ -1,0 +1,176 @@
+/**
+ * Every counted response's circle, sized by its total, followed by the
+ * circles other sites have collected, each group under the site it came from.
+ */
+
+import {
+  For,
+  Show,
+  createMemo,
+  createResource,
+  type Component,
+} from "solid-js";
+import type { SurveyDefinition } from "cip-179";
+import type { ResponseRecord } from "cip-179/domain";
+
+import {
+  PALETTE_SIZE,
+  circleOfAnswers,
+  circleOfExternal,
+  circleSpec,
+  type Circle,
+} from "~/domain/circle";
+import { appBase } from "~/config";
+import type { ExternalSource } from "~/domain/externalCircles";
+import { roleLabel } from "~/ui/format";
+import { shortCred } from "~/ui/results/Individual";
+import kit from "~/ui/kit.module.css";
+import { t } from "~/i18n";
+import css from "./circles.module.css";
+import { Donut, amount, sliceColor } from "./Donut";
+import { ShareButton } from "./ShareButton";
+
+/** The smallest circle keeps this fraction of the largest one's radius. */
+const MIN_SCALE = 0.3;
+
+/** Served by the app's own server; absent where no server answers it. */
+async function fetchExternal(): Promise<ExternalSource[]> {
+  try {
+    const res = await fetch(`${appBase()}/external-circles.json`);
+    return res.ok ? ((await res.json()) as ExternalSource[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export const CircleGallery: Component<{
+  def: SurveyDefinition;
+  keyStr: string;
+  records: readonly ResponseRecord[];
+}> = (props) => {
+  const spec = createMemo(() => circleSpec(props.def));
+  const circles = createMemo(() => {
+    const s = spec();
+    if (!s) return [];
+    return props.records.flatMap((rec) => {
+      const a = rec.response.answers;
+      const circle = a.type === "public" ? circleOfAnswers(s, a.answers) : null;
+      return circle ? [{ rec, circle }] : [];
+    });
+  });
+  const [fetched] = createResource(() => spec() !== null, fetchExternal);
+  // A site whose categories are not this survey's is about something else.
+  const external = createMemo(() => {
+    const s = spec();
+    if (!s) return [];
+    return (fetched() ?? [])
+      .map((source) => ({
+        source,
+        circles: source.circles.map((from) => ({
+          from,
+          circle: circleOfExternal(s, from),
+        })),
+      }))
+      .filter((group) =>
+        group.circles.some(({ circle }) =>
+          circle.slices.some((slice) => slice.option < s.labels.length),
+        ),
+      );
+  });
+  const largest = createMemo(() =>
+    Math.max(
+      0,
+      ...circles().map((c) => c.circle.total),
+      ...external().flatMap((g) => g.circles.map((c) => c.circle.total)),
+    ),
+  );
+  // Area, not radius, follows the total.
+  const scale = (circle: Circle): number =>
+    Math.max(MIN_SCALE, Math.sqrt(circle.total / largest()));
+  const who = (rec: ResponseRecord): string =>
+    `${roleLabel(rec.response.role)} ${shortCred(rec.response.credential)}`;
+
+  return (
+    <Show when={circles().length > 0 || external().length > 0}>
+      <section class={css.section}>
+        <h2 class={css.heading}>{t("survey.circlesTitle")}</h2>
+        <p class={css.hint}>{t("survey.circlesHint")}</p>
+        <ul class={css.legend}>
+          <For each={spec()!.labels.slice(0, PALETTE_SIZE)}>
+            {(label, i) => (
+              <li>
+                <span
+                  class={css.swatch}
+                  style={{ background: sliceColor(i()) }}
+                />
+                {label}
+              </li>
+            )}
+          </For>
+        </ul>
+        <div class={css.gallery}>
+          <For each={circles()}>
+            {({ rec, circle }) => (
+              <div class={css.tile}>
+                <Donut circle={circle} label={who(rec)} scale={scale(circle)} />
+                <span class={css.who}>{who(rec)}</span>
+                <span class={css.total}>{amount(circle.total)}</span>
+                <ShareButton
+                  circle={circle}
+                  keyStr={props.keyStr}
+                  text={t("survey.circlePost")}
+                  label={t("survey.circleShare")}
+                />
+              </div>
+            )}
+          </For>
+        </div>
+        <For each={external()}>
+          {(group) => (
+            <section class={css.source}>
+              <h3 class={css.sourceHeading}>
+                {t("survey.circlesExternalTitle")}{" "}
+                <a
+                  href={group.source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={kit.link}
+                >
+                  {group.source.name}
+                </a>
+              </h3>
+              <p class={css.hint}>{t("survey.circlesExternalHint")}</p>
+              <div class={css.gallery}>
+                <For each={group.circles}>
+                  {({ from, circle }) => (
+                    <div class={`${css.tile} ${css.external}`}>
+                      <Donut
+                        circle={circle}
+                        label={from.author}
+                        scale={scale(circle)}
+                      />
+                      <span class={css.author}>{from.author}</span>
+                      <span class={css.total}>{amount(circle.total)}</span>
+                      <Show when={from.postUrl}>
+                        {(url) => (
+                          <a
+                            href={url()}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class={kit.link}
+                          >
+                            {t("survey.circleExternalPost")}
+                          </a>
+                        )}
+                      </Show>
+                    </div>
+                  )}
+                </For>
+              </div>
+            </section>
+          )}
+        </For>
+      </section>
+    </Show>
+  );
+};

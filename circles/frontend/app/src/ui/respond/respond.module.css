@@ -1,0 +1,86 @@
+.main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 22px 24px 64px;
+}
+
+.headerTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+/* Looks like a question's Skip button. */
+.discardBtn {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+/* Centred against the taller discard button beside it. */
+.restoredBody {
+  align-self: center;
+}
+
+.code {
+  font-family: var(--code);
+  font-size: 0.9em;
+}
+
+/* The rationale and technical details disclosures under the questions. */
+.section {
+  margin-top: 16px;
+}
+.refRow {
+  display: flex;
+  margin-bottom: 12px;
+}
+
+.ratBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ratField {
+  display: block;
+}
+
+.ratWarn {
+  font-size: 13px;
+  color: var(--warn);
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* --- Submit bar ----------------------------------------------------------- */
+
+/* Pushed down onto the footer when the form is shorter than the window. */
+.submitBar {
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  background: var(--chrome);
+  border-top: 1px solid var(--line);
+}
+
+.submitInner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 13px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.submitActions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

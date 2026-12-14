@@ -1,0 +1,11 @@
+node_modules/
+dist/
+# Exactly these two: `vercel link` appends each unless the line is present.
+.vercel
+.env*
+!.env*.example
+*.tsbuildinfo
+.DS_Store
+
+# Inside Civitas the deploy settings are committed: the Render build reads them.
+!.env.deploy

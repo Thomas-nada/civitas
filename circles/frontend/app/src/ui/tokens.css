@@ -1,0 +1,272 @@
+/*
+ * Design tokens, in two layers. Primitives are raw values, the same in every
+ * theme. The semantic layer maps meanings onto primitives, once per theme;
+ * components read only the semantic layer, so none of them names a theme.
+ *
+ * The semantic blocks sit on `[data-theme]` as well as `:root`, because a
+ * custom property resolves its var() references where it is declared: an
+ * element carrying `data-theme` re-derives every semantic token from its own
+ * mapping, so a subtree can render in the other theme.
+ *
+ * tokens.test.ts parses this file. It holds only rule blocks of custom
+ * properties; the text and boundary pairs in tokens.ts are checked against
+ * WCAG 1.4.3 and 1.4.11 in both themes.
+ */
+
+:root {
+  /* Brand: the Civitas palette */
+  --civitas-mint: #54e4bc;
+  --civitas-mint-light: #7aecd0;
+  --civitas-mint-deep: #07705f;
+  --civitas-mint-deeper: #055a4c;
+  --civitas-sky: #50c4ff;
+  --civitas-sky-deep: #14609c;
+  --civitas-amber: #ffc766;
+  --civitas-amber-light: #ffd48a;
+  --civitas-amber-dark: #f5b84d;
+  --civitas-rose: #ff6f7d;
+  --civitas-night: #0d1416;
+  --civitas-night-ink: #0a1512;
+
+  /* Light additions */
+  --white: #ffffff;
+  --l-page: #e8f7f3;
+  --l-card: #f4fffc;
+  --l-sunken: #d8eeea;
+  --l-chrome: #eefaf7;
+  --l-ink: #0c2320;
+  --l-body: #1d3a35;
+  --l-muted: #3d6760;
+  --l-line: #c5ddd7;
+  --l-control-line: #5f8079;
+  --l-mint-bg: #d3f0e8;
+  --l-mint-line: #9fd6c8;
+  --l-blue: #0033ad;
+  --l-blue-bg: #e8edf9;
+  --l-ok: #1f6e3b;
+  --l-ok-bg: #e7f2ea;
+  --l-ok-line: #b9d8c3;
+  --l-warn: #8a5a00;
+  --l-warn-bg: #fbf0da;
+  --l-warn-line: #ebcf96;
+  --l-danger: #b3261e;
+  --l-danger-bg: #fbe9e7;
+  --l-danger-line: #efc1bc;
+  --l-sky-bg: #e0eef9;
+  --l-sky-line: #b3d2ec;
+  --l-teal: #00666e;
+  --l-teal-bg: #e3f2f2;
+  --l-pink: #c02a5f;
+  --l-pink-bg: #fae8ee;
+  --l-violet: #6b3fa0;
+  --l-violet-bg: #f0eaf7;
+  --l-wash:
+    radial-gradient(circle at 10% 10%, #d2ece6 0%, transparent 46%),
+    radial-gradient(circle at 100% 0%, #c3e4de 0%, transparent 38%);
+
+  /* Circle slices, in option order: hues that stay apart under colour-blindness */
+  --circle-1: #2ec8ff;
+  --circle-2: #7aa2ff;
+  --circle-3: #ff6b81;
+  --circle-4: #3ddc97;
+  --circle-5: #c9a0ff;
+  --circle-6: #f2c14e;
+  --circle-7: #ff9d4d;
+  --circle-other: #9aa6ba;
+
+  /* Dark additions */
+  --d-card: #131f22;
+  --d-sunken: #091012;
+  --d-chrome: #080d0f;
+  --d-ink: #e7fff9;
+  --d-body: #d3e8e3;
+  --d-muted: #98bab2;
+  --d-line: #24383b;
+  --d-control-line: #6f8e88;
+  --d-mint-bg: #12332d;
+  --d-mint-line: #1f5a4e;
+  --d-ok: #6fcf97;
+  --d-ok-bg: #14302a;
+  --d-ok-line: #2b5a44;
+  --d-warn-bg: #33290f;
+  --d-warn-line: #5c4a18;
+  --d-danger-bg: #3a1a1e;
+  --d-danger-line: #6a2e33;
+  --d-sky-bg: #0f2c3d;
+  --d-sky-line: #1f5674;
+  --d-periwinkle: #8fb1ff;
+  --d-periwinkle-bg: #1f2a4d;
+  --d-green: #0fb37b;
+  --d-green-bg: #0f2e25;
+  --d-pink: #ff8fb8;
+  --d-pink-bg: #3a1a2a;
+  --d-violet: #c4a5ff;
+  --d-violet-bg: #2a1f45;
+  --d-wash:
+    radial-gradient(circle at 10% 10%, #1e3438 0%, transparent 45%),
+    radial-gradient(circle at 100% 0%, #143035 0%, transparent 35%);
+
+  /* Not colours: fonts and radii, the same in every theme */
+  --sans: "Space Grotesk Variable", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --code: "IBM Plex Mono", ui-monospace, monospace;
+  /* Civitas sets titles in its grotesque; the name is the widget's. */
+  --serif: "Space Grotesk Variable", system-ui, sans-serif;
+  --display: "Orbitron", "Space Grotesk Variable", sans-serif;
+  --r-pill: 999px;
+  --r-card: 18px;
+  --r-panel: 16px;
+  --r-lg: 14px;
+  --r-md: 12px;
+  --r-control: 11px;
+  --r-input: 10px;
+  --r-sm: 9px;
+  --r-chip: 8px;
+  --r-xs: 7px;
+  --r-2xs: 6px;
+  --r-3xs: 5px;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --page: var(--l-page);
+  --page-wash: var(--l-wash);
+  --card: var(--l-card);
+  --sunken: var(--l-sunken);
+  --chrome: var(--l-chrome);
+  --ink: var(--l-ink);
+  --body: var(--l-body);
+  --muted: var(--l-muted);
+  --line: var(--l-line);
+  --control-line: var(--l-control-line);
+  --accent: var(--civitas-mint-deep);
+  --accent-hover: var(--civitas-mint-deeper);
+  --accent-bg: var(--l-mint-bg);
+  --accent-line: var(--l-mint-line);
+  --on-accent: var(--white);
+  --focus: var(--civitas-mint-deep);
+  --cta: var(--civitas-amber);
+  --cta-hover: var(--civitas-amber-dark);
+  --on-cta: var(--l-ink);
+  --ok: var(--l-ok);
+  --ok-bg: var(--l-ok-bg);
+  --ok-line: var(--l-ok-line);
+  --warn: var(--l-warn);
+  --warn-bg: var(--l-warn-bg);
+  --warn-line: var(--l-warn-line);
+  --danger: var(--l-danger);
+  --danger-bg: var(--l-danger-bg);
+  --danger-line: var(--l-danger-line);
+  --gov: var(--civitas-sky-deep);
+  --gov-bg: var(--l-sky-bg);
+  --gov-line: var(--l-sky-line);
+  --role-drep: var(--l-blue);
+  --role-drep-bg: var(--l-blue-bg);
+  --role-cc: var(--l-teal);
+  --role-cc-bg: var(--l-teal-bg);
+  --role-spo: var(--l-pink);
+  --role-spo-bg: var(--l-pink-bg);
+  --role-stakeholder: var(--l-violet);
+  --role-stakeholder-bg: var(--l-violet-bg);
+  --role-keyholder: var(--l-warn);
+  --role-keyholder-bg: var(--l-warn-bg);
+  --shadow-card: 0 1px 2px rgba(0, 6, 41, 0.06);
+  --shadow-menu: 0 16px 40px -16px rgba(0, 6, 41, 0.3);
+  --scrim: rgba(0, 6, 41, 0.45);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: var(--civitas-night);
+  --page-wash: var(--d-wash);
+  --card: var(--d-card);
+  --sunken: var(--d-sunken);
+  --chrome: var(--d-chrome);
+  --ink: var(--d-ink);
+  --body: var(--d-body);
+  --muted: var(--d-muted);
+  --line: var(--d-line);
+  --control-line: var(--d-control-line);
+  --accent: var(--civitas-mint);
+  --accent-hover: var(--civitas-mint-light);
+  --accent-bg: var(--d-mint-bg);
+  --accent-line: var(--d-mint-line);
+  --on-accent: var(--civitas-night-ink);
+  --focus: var(--civitas-mint-light);
+  --cta: var(--civitas-amber);
+  --cta-hover: var(--civitas-amber-light);
+  --on-cta: var(--civitas-night-ink);
+  --ok: var(--d-ok);
+  --ok-bg: var(--d-ok-bg);
+  --ok-line: var(--d-ok-line);
+  --warn: var(--civitas-amber);
+  --warn-bg: var(--d-warn-bg);
+  --warn-line: var(--d-warn-line);
+  --danger: var(--civitas-rose);
+  --danger-bg: var(--d-danger-bg);
+  --danger-line: var(--d-danger-line);
+  --gov: var(--civitas-sky);
+  --gov-bg: var(--d-sky-bg);
+  --gov-line: var(--d-sky-line);
+  --role-drep: var(--d-periwinkle);
+  --role-drep-bg: var(--d-periwinkle-bg);
+  --role-cc: var(--d-green);
+  --role-cc-bg: var(--d-green-bg);
+  --role-spo: var(--d-pink);
+  --role-spo-bg: var(--d-pink-bg);
+  --role-stakeholder: var(--d-violet);
+  --role-stakeholder-bg: var(--d-violet-bg);
+  --role-keyholder: var(--civitas-amber);
+  --role-keyholder-bg: var(--d-warn-bg);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-menu: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  --scrim: rgba(0, 0, 0, 0.6);
+}
+
+/*
+ * respond-ui's sheet reads the widget's public token names, each the face of
+ * the semantic token it is named after.
+ */
+:root,
+[data-theme] {
+  --tessera-sans: var(--sans);
+  --tessera-mono: var(--mono);
+  --tessera-serif: var(--serif);
+  --tessera-ink: var(--ink);
+  --tessera-body: var(--body);
+  --tessera-muted: var(--muted);
+  --tessera-card: var(--card);
+  --tessera-sunken: var(--sunken);
+  --tessera-line: var(--line);
+  --tessera-control-line: var(--control-line);
+  --tessera-accent: var(--accent);
+  --tessera-accent-bg: var(--accent-bg);
+  --tessera-accent-line: var(--accent-line);
+  --tessera-on-accent: var(--on-accent);
+  --tessera-ok: var(--ok);
+  --tessera-ok-bg: var(--ok-bg);
+  --tessera-ok-line: var(--ok-line);
+  --tessera-warn: var(--warn);
+  --tessera-warn-line: var(--warn-line);
+  --tessera-danger: var(--danger);
+  --tessera-danger-bg: var(--danger-bg);
+  --tessera-danger-line: var(--danger-line);
+  --tessera-role-drep: var(--role-drep);
+  --tessera-role-drep-bg: var(--role-drep-bg);
+  --tessera-role-cc: var(--role-cc);
+  --tessera-role-cc-bg: var(--role-cc-bg);
+  --tessera-role-spo: var(--role-spo);
+  --tessera-role-spo-bg: var(--role-spo-bg);
+  --tessera-role-stakeholder: var(--role-stakeholder);
+  --tessera-role-stakeholder-bg: var(--role-stakeholder-bg);
+  --tessera-role-keyholder: var(--role-keyholder);
+  --tessera-role-keyholder-bg: var(--role-keyholder-bg);
+  --tessera-r-card: var(--r-card);
+  --tessera-r-md: var(--r-md);
+  --tessera-r-control: var(--r-control);
+  --tessera-r-sm: var(--r-sm);
+  --tessera-r-chip: var(--r-chip);
+  --tessera-r-xs: var(--r-xs);
+  --tessera-r-3xs: var(--r-3xs);
+}

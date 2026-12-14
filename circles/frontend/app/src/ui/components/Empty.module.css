@@ -1,0 +1,14 @@
+.empty {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 30px 24px;
+  margin-top: 14px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.emptyError {
+  color: var(--danger);
+  margin-bottom: 12px;
+}

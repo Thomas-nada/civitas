@@ -1,0 +1,169 @@
+.main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 34px 24px 96px;
+}
+
+.lead {
+  font-size: 15px;
+  color: var(--body);
+  margin: 8px 0 0;
+  max-width: 540px;
+  line-height: 1.5;
+}
+
+/* ---- section shell -------------------------------------------------------- */
+
+.section {
+  margin-top: 24px;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  padding: 22px;
+}
+
+.sectionHead {
+  margin: 0 2px 11px;
+  color: var(--accent);
+}
+
+.prose {
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.55;
+  margin: 8px 0 0;
+}
+
+/* ---- IPFS providers ------------------------------------------------------- */
+
+.enabledCount {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.providerList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.providerCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px 15px;
+}
+
+.providerCardOn {
+  border-color: var(--accent-line);
+}
+
+.providerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.providerLabel {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.code {
+  font-family: var(--code);
+  font-size: 13px;
+}
+
+/* ---- info callout --------------------------------------------------------- */
+
+.infoNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  margin-top: 16px;
+}
+
+.infoBadge {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-3xs);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-line);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-top: 1px;
+}
+
+.noteText {
+  font-size: 14px;
+  color: var(--body);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ---- Koios section -------------------------------------------------------- */
+
+.factGrid {
+  margin: 16px 0 4px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: 10px;
+  column-gap: 18px;
+}
+
+.factLabel {
+  align-self: center;
+}
+
+.factValue {
+  margin: 0;
+  align-self: center;
+}
+
+.endpoint {
+  font-family: var(--code);
+  font-size: 13px;
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+
+.fieldLabel {
+  margin-top: 18px;
+}
+
+.tokenRow {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.tokenRow > input {
+  flex: 1;
+  min-width: 220px;
+  width: auto;
+}
+
+.savedMsg {
+  font-size: 13px;
+  color: var(--ok);
+  margin-top: 9px;
+}

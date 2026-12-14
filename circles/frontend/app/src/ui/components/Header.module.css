@@ -1,0 +1,272 @@
+/* The browser scrolls a focused element clear of the sticky bar only if told
+   how tall the bar is. */
+:global(html) {
+  scroll-padding-top: 76px;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--line);
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  grid-template-areas: "brand network nav actions";
+  align-items: center;
+  column-gap: 18px;
+  max-width: 1160px;
+  min-height: 62px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.brand {
+  grid-area: brand;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.logo {
+  flex: none;
+  width: 34px;
+  height: auto;
+}
+.org {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.wordmark {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.network {
+  grid-area: network;
+  position: relative;
+}
+.netChip {
+  min-height: 28px;
+  cursor: pointer;
+}
+.netChip:hover {
+  border-color: currentColor;
+}
+.caret {
+  font-size: 10px;
+}
+
+.nav {
+  grid-area: nav;
+  display: flex;
+  gap: 24px;
+  margin-left: 8px;
+}
+.navLink {
+  padding: 6px 0 4px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.navLink:hover {
+  color: var(--ink);
+}
+.navLink[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+/* The containing block of the cart, settings and wallet menus: its right edge
+   is the bar's, so a menu opening leftward from it stays on the page. */
+.actions {
+  grid-area: actions;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.iconButton {
+  min-width: 40px;
+  padding: 8px;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 10px;
+  font: inherit;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--control-line);
+  border-radius: var(--r-input);
+  cursor: pointer;
+}
+.identity:hover {
+  background: var(--sunken);
+}
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.identityText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  text-align: left;
+}
+.identityRole {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.identityAddr,
+.addr {
+  font-family: var(--code);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.narrow {
+  display: none;
+}
+
+/* --- Menus ---------------------------------------------------------------- */
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 240px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-menu);
+}
+.menuStart {
+  right: auto;
+  left: 0;
+}
+.menuHeading {
+  padding: 8px 10px 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.menuRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+}
+button.menuRow:hover,
+a.menuRow:hover {
+  background: var(--sunken);
+}
+.on,
+button.on:hover {
+  background: var(--accent-bg);
+}
+.check {
+  margin-left: auto;
+  color: var(--accent);
+}
+.menuField {
+  padding: 2px 10px 8px;
+}
+.menuNote {
+  margin: 0;
+  padding: 6px 10px 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.menuDivider {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--line);
+}
+.danger {
+  color: var(--danger);
+}
+.walletIcon {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-3xs);
+}
+
+/* --- Phones: the destinations become a row of tabs ------------------------ */
+
+@media (max-width: 800px) {
+  :global(html) {
+    scroll-padding-top: 104px;
+  }
+  .bar {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "brand network actions"
+      "nav nav nav";
+    grid-template-rows: minmax(52px, auto) auto;
+    column-gap: 10px;
+    padding: 0 12px;
+  }
+  .nav {
+    gap: 0;
+    margin: 0 -12px;
+    border-top: 1px solid var(--line);
+  }
+  .navLink {
+    flex: 1;
+    padding: 10px 0 8px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .wordmark,
+  .identityAddr,
+  .wide {
+    display: none;
+  }
+  .narrow {
+    display: inline;
+  }
+}

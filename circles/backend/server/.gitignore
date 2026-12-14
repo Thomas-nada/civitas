@@ -1,0 +1,9 @@
+node_modules/
+*.sqlite
+*.sqlite-*
+# Exactly these two: `vercel link` appends each unless the line is present.
+.vercel
+.env*
+!.env*.example
+*.tsbuildinfo
+.DS_Store

@@ -1,0 +1,30 @@
+/* The selected segment is the accent fill; the others are text on the track.
+   Font size and padding are props, inline in the .tsx. */
+
+.track {
+  display: inline-flex;
+  align-items: center;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+
+.btn {
+  min-height: 28px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--muted);
+}
+.btn:hover {
+  color: var(--ink);
+}
+
+.on,
+.on:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
