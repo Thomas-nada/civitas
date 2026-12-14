@@ -145,12 +145,16 @@ export const CircleGallery: Component<{
                   {({ from, circle }) => (
                     <div class={`${css.tile} ${css.external}`}>
                       <Donut
-                        circle={circle}
+                        circle={circle.total > 0 ? circle : null}
                         label={from.author}
                         scale={scale(circle)}
                       />
                       <span class={css.author}>{from.author}</span>
-                      <span class={css.total}>{amount(circle.total)}</span>
+                      <span class={css.total}>
+                        {circle.total > 0
+                          ? amount(circle.total)
+                          : t("survey.circleExternalNoNumbers")}
+                      </span>
                       <Show when={from.postUrl}>
                         {(url) => (
                           <a

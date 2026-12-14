@@ -7,7 +7,9 @@ import {
   circleOfDrafts,
   circleOfExternal,
   circleSpec,
+  circleTracks,
   shareOf,
+  trackOf,
 } from "./circle";
 
 const def = {
@@ -118,5 +120,51 @@ describe("circleOfExternal", () => {
     expect(circle.total).toBe(40);
     expect(circle.slices[0]).toEqual({ option: 1, label: "Mine", value: 30 });
     expect(circle.slices[1]!.option).toBeGreaterThanOrEqual(7);
+  });
+});
+
+describe("circleTracks", () => {
+  const spec = circleSpec(def)!;
+
+  it("gives each track its question", () => {
+    expect(circleTracks(def, spec)).toEqual({ categories: 0, total: 1 });
+  });
+
+  it("is null when a question must be answered", () => {
+    const required = {
+      questions: [{ ...def.questions[0]!, required: true }, def.questions[1]!],
+    } as unknown as SurveyDefinition;
+    expect(circleTracks(required, spec)).toBeNull();
+  });
+
+  it("is null when the survey asks anything else", () => {
+    const more = {
+      questions: [...def.questions, def.questions[1]!],
+    } as unknown as SurveyDefinition;
+    expect(circleTracks(more, spec)).toBeNull();
+  });
+});
+
+describe("trackOf", () => {
+  const tracks = { categories: 0, total: 1 };
+  const drafts = def.questions.map(initDraft);
+
+  it("is undecided until one question is skipped", () => {
+    expect(trackOf(tracks, drafts)).toBeNull();
+    expect(
+      trackOf(
+        tracks,
+        drafts.map((d) => ({ ...d, skipped: true })),
+      ),
+    ).toBeNull();
+  });
+
+  it("is the track whose question is not skipped", () => {
+    expect(
+      trackOf(tracks, [drafts[0]!, { ...drafts[1]!, skipped: true }]),
+    ).toBe("categories");
+    expect(
+      trackOf(tracks, [{ ...drafts[0]!, skipped: true }, drafts[1]!]),
+    ).toBe("total");
   });
 });

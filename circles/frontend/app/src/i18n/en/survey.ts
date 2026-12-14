@@ -161,8 +161,15 @@ const survey = {
   /** Followed by the site's name, as a link. */
   circlesExternalTitle: "Fetched from",
   circlesExternalHint:
-    "Collected by that site from posts on X, and copied here as it publishes them. These are not responses to this survey. A category this survey does not have is drawn in grey.",
+    "Collected by that site from posts on X, and copied here as it publishes them. These are not responses to this survey. A category this survey does not have is drawn in grey; an empty ring is a post without figures.",
   circleExternalPost: "Source post",
+  circleExternalNoNumbers: "No numbers yet",
+  circleTrackPrompt: "How do you want to answer?",
+  circleTrackCategories: "With categories",
+  circleTrackCategoriesHint:
+    "An amount for each category; your total is their sum.",
+  circleTrackTotal: "Total only",
+  circleTrackTotalHint: "One total, without categories.",
   circleMine: "My circle",
   circleMineEmpty: "Enter your amounts to draw your circle.",
   circleTotalOnly: "A total without a split.",

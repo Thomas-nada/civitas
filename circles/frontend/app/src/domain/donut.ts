@@ -20,26 +20,29 @@ export interface Amount {
 export const largestFirst = (a: Amount, b: Amount): number =>
   b.value - a.value || a.option - b.option;
 
-export interface Segment {
-  readonly option: number;
+export interface Segment<A extends Amount = Amount> {
+  /** The amount this segment draws. */
+  readonly of: A;
   /** Radians clockwise from twelve o'clock. */
   readonly start: number;
   readonly end: number;
 }
 
 /** The positive amounts as segments; a single one closes the ring. */
-export function segmentsOf(amounts: readonly Amount[]): Segment[] {
+export function segmentsOf<A extends Amount>(
+  amounts: readonly A[],
+): Segment<A>[] {
   const drawn = amounts.filter((a) => a.value > 0).sort(largestFirst);
   const total = drawn.reduce((acc, a) => acc + a.value, 0);
   if (drawn.length === 1)
-    return [{ option: drawn[0]!.option, start: 0, end: Math.PI * 2 }];
+    return [{ of: drawn[0]!, start: 0, end: Math.PI * 2 }];
   const span = Math.PI * 2 - drawn.length * SEGMENT_GAP;
   let angle = 0;
   return drawn.map((a) => {
     const start = angle;
     const end = start + (a.value / total) * span;
     angle = end + SEGMENT_GAP;
-    return { option: a.option, start, end };
+    return { of: a, start, end };
   });
 }
 
