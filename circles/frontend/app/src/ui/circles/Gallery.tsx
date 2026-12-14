@@ -10,6 +10,7 @@ import {
   createResource,
   type Component,
 } from "solid-js";
+import { A } from "@solidjs/router";
 import type { SurveyDefinition } from "cip-179";
 import type { ResponseRecord } from "cip-179/domain";
 
@@ -34,7 +35,7 @@ import { ShareButton } from "./ShareButton";
 const MIN_SCALE = 0.3;
 
 /** Served by the app's own server; absent where no server answers it. */
-async function fetchExternal(): Promise<ExternalSource[]> {
+export async function fetchExternal(): Promise<ExternalSource[]> {
   try {
     const res = await fetch(`${appBase()}/external-circles.json`);
     return res.ok ? ((await res.json()) as ExternalSource[]) : [];
@@ -42,6 +43,10 @@ async function fetchExternal(): Promise<ExternalSource[]> {
     return [];
   }
 }
+
+/** A response's author as the gallery names them: role and short credential. */
+export const responder = (rec: ResponseRecord): string =>
+  `${roleLabel(rec.response.role)} ${shortCred(rec.response.credential)}`;
 
 export const CircleGallery: Component<{
   def: SurveyDefinition;
@@ -87,8 +92,9 @@ export const CircleGallery: Component<{
   // Area, not radius, follows the total.
   const scale = (circle: Circle): number =>
     Math.max(MIN_SCALE, Math.sqrt(circle.total / largest()));
-  const who = (rec: ResponseRecord): string =>
-    `${roleLabel(rec.response.role)} ${shortCred(rec.response.credential)}`;
+  const who = responder;
+  const detail = (search: Record<string, string>): string =>
+    `/survey/${encodeURIComponent(props.keyStr)}/circle?${new URLSearchParams(search)}`;
 
   return (
     <Show when={circles().length > 0 || external().length > 0}>
@@ -112,7 +118,18 @@ export const CircleGallery: Component<{
           <For each={circles()}>
             {({ rec, circle }) => (
               <div class={css.tile}>
-                <Donut circle={circle} label={who(rec)} scale={scale(circle)} />
+                <A
+                  href={detail({
+                    response: `${rec.txHash}:${rec.responseIndex}`,
+                  })}
+                  class={css.tileLink}
+                >
+                  <Donut
+                    circle={circle}
+                    label={who(rec)}
+                    scale={scale(circle)}
+                  />
+                </A>
                 <span class={css.who}>{who(rec)}</span>
                 <span class={css.total}>{amount(circle.total)}</span>
                 <ShareButton
@@ -144,11 +161,19 @@ export const CircleGallery: Component<{
                 <For each={group.circles}>
                   {({ from, circle }) => (
                     <div class={`${css.tile} ${css.external}`}>
-                      <Donut
-                        circle={circle.total > 0 ? circle : null}
-                        label={from.author}
-                        scale={scale(circle)}
-                      />
+                      <A
+                        href={detail({
+                          source: group.source.name,
+                          author: from.author,
+                        })}
+                        class={css.tileLink}
+                      >
+                        <Donut
+                          circle={circle.total > 0 ? circle : null}
+                          label={from.author}
+                          scale={scale(circle)}
+                        />
+                      </A>
                       <span class={css.author}>{from.author}</span>
                       <span class={css.total}>
                         {circle.total > 0

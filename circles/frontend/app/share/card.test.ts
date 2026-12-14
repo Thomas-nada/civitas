@@ -56,7 +56,7 @@ describe("sharePage", () => {
       title: 'A "circle"',
       description: "d",
       imageUrl: "https://x.test/share/k.png?v=1.2&z=<",
-      surveyUrl: "https://x.test/survey/k",
+      circleUrl: "https://x.test/survey/k/circle?v=1.2",
     });
     expect(html).toContain('name="twitter:card" content="summary_large_image"');
     expect(html).toContain("A &quot;circle&quot;");

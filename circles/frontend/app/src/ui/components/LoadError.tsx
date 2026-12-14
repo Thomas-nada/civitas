@@ -1,6 +1,7 @@
-import { type Component } from "solid-js";
+import { Show, type Component } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 
+import { focusSurvey } from "~/brand";
 import { resolveIndexerUrl } from "~/config";
 import { useApp } from "~/state";
 import { t } from "~/i18n";
@@ -55,15 +56,17 @@ export const LoadError: Component<{ err: unknown; reset: () => void }> = (
           >
             {t("appError.retry")}
           </button>
-          <button
-            class={kit.button}
-            onClick={() => {
-              navigate("/settings");
-              props.reset();
-            }}
-          >
-            {t("appError.openSettings")}
-          </button>
+          <Show when={!focusSurvey()}>
+            <button
+              class={kit.button}
+              onClick={() => {
+                navigate("/settings");
+                props.reset();
+              }}
+            >
+              {t("appError.openSettings")}
+            </button>
+          </Show>
         </div>
       </div>
     </main>

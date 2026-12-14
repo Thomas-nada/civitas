@@ -4,6 +4,7 @@ import { Navigate, Route, Router } from "@solidjs/router";
 import { focusSurvey } from "~/brand";
 import { appBase } from "~/config";
 import { AppProvider } from "~/state";
+import { CircleDetail } from "~/ui/circles/Detail";
 import { DirectModeBanner } from "~/ui/components/DirectModeBanner";
 import { Footer } from "~/ui/components/Footer";
 import { Header } from "~/ui/components/Header";
@@ -55,7 +56,8 @@ const Layout: ParentComponent = (props) => (
 export default function App() {
   const focus = focusSurvey();
   // A focused deployment matches its own survey only; every other address,
-  // the list and survey creation included, lands on that survey.
+  // the list, survey creation, settings and the governance-action link tool
+  // included, lands on that survey.
   const only = focus
     ? {
         key: (key: string) =>
@@ -84,11 +86,12 @@ export default function App() {
         matchFilters={only}
       />
       <Route
-        path="/survey/:key/link"
-        component={LinkSurvey}
+        path="/survey/:key/circle"
+        component={CircleDetail}
         matchFilters={only}
       />
-      <Route path="/settings" component={Settings} />
+      {!focus && <Route path="/survey/:key/link" component={LinkSurvey} />}
+      {!focus && <Route path="/settings" component={Settings} />}
       <Route path="/terms" component={Terms} />
       <Route path="/design" component={Design} />
       <Route path="/moderation" component={Moderation} />

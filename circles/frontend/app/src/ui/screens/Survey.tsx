@@ -254,7 +254,13 @@ export const Survey: Component = () => {
             {/* Once an advertising action is discovered the badge card above
                 announces it and this card would read as an undone to-do, so it
                 goes away. */}
-            <Show when={sv().status === "active" && sv().govLinks.length === 0}>
+            <Show
+              when={
+                !focusSurvey() &&
+                sv().status === "active" &&
+                sv().govLinks.length === 0
+              }
+            >
               <LinkSurveyCta
                 keyStr={key()}
                 endEpoch={sv().record.definition.endEpoch}
