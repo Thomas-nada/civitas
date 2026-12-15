@@ -113,6 +113,41 @@ export function cardSvg(
   );
 }
 
+/**
+ * The card the site itself is previewed under: the ring as an emblem, in equal
+ * parts so it reads as no one's allocation, beside the site's words.
+ */
+export function siteCardSvg(
+  words: { readonly heading: string; readonly lines: readonly string[] },
+  slices: number,
+  palette: CardPalette,
+): string {
+  const cx = 255;
+  const cy = CARD_HEIGHT / 2;
+  const r = 170;
+  const stroke = `fill="none" stroke-width="${(r * RING_WEIGHT).toFixed(1)}"`;
+  const parts = Array.from({ length: slices }, (_, option) => ({
+    option,
+    value: 1,
+  }));
+  const ring = segmentsOf(parts).map(
+    (s) =>
+      `<path d="${arcPath(cx, cy, r, s)}" ${stroke} stroke="${palette.slices[s.of.option] ?? palette.other}"/>`,
+  );
+  const lines = words.lines.map(
+    (line, i) =>
+      `<text x="500" y="${cy + 30 + i * 44}" font-size="27" fill="${palette.muted}">${escape(line)}</text>`,
+  );
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${CARD_HEIGHT}" font-family="${FONT}">` +
+    `<rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="${palette.surface}"/>` +
+    ring.join("") +
+    `<text x="500" y="${cy - 40}" font-size="52" font-weight="700" font-family="${DISPLAY}" fill="${palette.ink}">${escape(words.heading)}</text>` +
+    lines.join("") +
+    `</svg>`
+  );
+}
+
 /** The families the card is set in; whoever rasterizes it supplies them. */
 const FONT = "IBM Plex Mono";
 const DISPLAY = "Orbitron";
@@ -122,6 +157,40 @@ const escape = (text: string): string =>
     /[&<>"]/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!,
   );
+
+/** The tags a crawler reads a link's preview from. */
+export function previewTags(p: {
+  title: string;
+  description: string;
+  imageUrl: string;
+}): string {
+  const [title, description, image] = [p.title, p.description, p.imageUrl].map(
+    escape,
+  );
+  return `<meta property="og:type" content="website">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${image}">
+<meta property="og:image:width" content="${CARD_WIDTH}">
+<meta property="og:image:height" content="${CARD_HEIGHT}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${description}">
+<meta name="twitter:image" content="${image}">`;
+}
+
+/** What the site itself is previewed under, and what its card says. */
+export const SITE_CARD = {
+  title: "2027 NCL circles, in one place",
+  description:
+    "Circles from the known tools and a live on-chain survey, combined. DReps: draw yours.",
+  heading: "2027 NCL circles",
+  lines: [
+    "Every circle from the known tools",
+    "and a live on-chain survey,",
+    "combined in one place.",
+  ],
+};
 
 /**
  * The page behind a share link: preview tags for the crawler that fetches it,
@@ -134,27 +203,13 @@ export function sharePage(p: {
   /** Where a person following the link lands: the circle's own page. */
   circleUrl: string;
 }): string {
-  const [title, description, image, circle] = [
-    p.title,
-    p.description,
-    p.imageUrl,
-    p.circleUrl,
-  ].map(escape);
+  const [title, circle] = [p.title, p.circleUrl].map(escape);
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>${title}</title>
-<meta property="og:type" content="website">
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${description}">
-<meta property="og:image" content="${image}">
-<meta property="og:image:width" content="${CARD_WIDTH}">
-<meta property="og:image:height" content="${CARD_HEIGHT}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${title}">
-<meta name="twitter:description" content="${description}">
-<meta name="twitter:image" content="${image}">
+${previewTags(p)}
 <meta http-equiv="refresh" content="0; url=${circle}">
 </head>
 <body><a href="${circle}">${title}</a></body>

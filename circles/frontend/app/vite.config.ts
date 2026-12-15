@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 import solid from "vite-plugin-solid";
 import { fileURLToPath } from "node:url";
 import { resolveDeployment } from "./deployments.ts";
+import { SITE_CARD, previewTags } from "./share/card.ts";
 import { serverRoutes } from "./share/plugin.ts";
 
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -21,6 +22,21 @@ const stampBuild = (commit: string): Plugin => ({
       injectTo: "head",
     },
   ],
+});
+
+/**
+ * The link preview of the site itself. A crawler wants the image's whole
+ * address, so the tags are written only where the deployment declares its own.
+ */
+const previewCard = (appUrl: string | undefined): Plugin => ({
+  name: "preview-card",
+  transformIndexHtml: (html) =>
+    appUrl
+      ? html.replace(
+          "</head>",
+          `${previewTags({ ...SITE_CARD, imageUrl: new URL("card.png", appUrl).href })}\n</head>`,
+        )
+      : html,
 });
 
 /**
@@ -48,6 +64,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       solid(),
       stampBuild(deployment.commit),
+      previewCard(deployment.appUrls[deployment.network]),
       emitDeployment(deployment),
       serverRoutes({
         backend: deployment.indexerUrl,
