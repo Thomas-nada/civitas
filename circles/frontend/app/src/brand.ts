@@ -19,6 +19,7 @@ export const ORG_NAME = "Civitas";
  */
 const FOCUS_SURVEY: Partial<Record<Network, string>> = {
   preview: "347b7c3db48a74e26d7a1c3e7ee909f603cd7facf6aab26af0657380bff81012:0",
+  mainnet: "afa7f6784d86596ab6b08893ec3642271bf9542ef43e4955e8b7d649ba0b9b93:0",
 };
 
 export const focusSurvey = (): string | undefined => FOCUS_SURVEY[envNetwork()];

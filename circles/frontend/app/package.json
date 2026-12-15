@@ -12,8 +12,8 @@
   "scripts": {
     "dev": "vite",
     "dev:preprod": "vite --mode preprod",
-    "build": "vite build --mode preview",
-    "preview": "vite preview --mode preview",
+    "build": "vite build --mode mainnet",
+    "preview": "vite preview --mode mainnet",
     "type-check": "tsc --noEmit",
     "test": "vitest run"
   },

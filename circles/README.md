@@ -142,7 +142,7 @@ From the repository root:
 | `pnpm --filter cardano-tessera-backend dev:preprod`                                  | Same, pinned to preprod (`dev:preview` / `dev:mainnet` likewise).            |
 | `pnpm --filter tessera-app dev`                                                      | Start the app's Vite dev server.                                             |
 | `pnpm --filter tessera-app dev:preprod`                                              | Start the app's dev server in preprod mode.                                  |
-| `pnpm --filter tessera-app build`                                                    | Production build of the app (the preview target).                            |
+| `pnpm --filter tessera-app build`                                                    | Production build of the app (the mainnet target).                            |
 | `pnpm --filter cardano-tessera-verifier verify -- --backend <url> --survey <tx>:<i>` | Re-verify a survey's final result artifact from chain data.                  |
 
 Formatting is Prettier over the whole repo: `pnpm format` / `pnpm format:check`
