@@ -8439,7 +8439,7 @@ function handleCircles(req, res, url) {
   // Hosting a respondent's rationale is the one route that takes a POST; the
   // app's module answers for the method itself.
   const pinning = rest === "pin-rationale";
-  if (pinning || rest === "external-circles.json" || rest.startsWith("share/")) {
+  if (pinning || rest === "external-circles.json" || rest === "card.png" || rest.startsWith("share/")) {
     if (!pinning && req.method !== "GET" && req.method !== "HEAD") {
       res.writeHead(405, { Allow: "GET, HEAD" });
       res.end();

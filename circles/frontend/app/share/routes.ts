@@ -4,6 +4,7 @@
  * `<base>/share/<survey key>?v=…` is a share link's preview page, which
  * sends a person on to that circle's page in the app,
  * `<base>/share/<survey key>.png?v=…` its image,
+ * `<base>/card.png` the image the site itself is previewed under,
  * `<base>/external-circles.json` the circles other sites have collected,
  * fetched here because not all of them allow a cross-origin read, and
  * `POST <base>/pin-rationale` hosts a respondent's rationale on IPFS under
@@ -33,7 +34,14 @@ import {
   RATIONALE_MAX,
   rationaleDocument,
 } from "../src/domain/rationaleDoc.ts";
-import { cardSvg, parseAmounts, sharePage, type CardPalette } from "./card.ts";
+import {
+  SITE_CARD,
+  cardSvg,
+  parseAmounts,
+  sharePage,
+  siteCardSvg,
+  type CardPalette,
+} from "./card.ts";
 
 export interface RouteOptions {
   /** The serving backend the option names are read from, if any. */
@@ -172,6 +180,18 @@ async function labelsOf(
   }
 }
 
+/** Answers with `svg` drawn as a PNG in the card's own fonts. */
+function sendPng(res: ServerResponse, svg: string): void {
+  const png = new Resvg(svg, {
+    font: { loadSystemFonts: false, fontFiles: fontFiles() },
+  })
+    .render()
+    .asPng();
+  res.setHeader("Content-Type", "image/png");
+  res.setHeader("Cache-Control", "public, max-age=86400");
+  res.end(png);
+}
+
 /** The address the request came in on, as the outside world wrote it. */
 function origin(req: IncomingMessage): string {
   const first = (h: string | string[] | undefined): string | undefined =>
@@ -199,24 +219,19 @@ async function share(
     return;
   }
   if (image) {
-    const svg = cardSvg(
-      amounts,
-      !url.searchParams.has("v"),
-      {
-        unit: UNIT,
-        caption: CAPTION,
-        labels: await labelsOf(opts.backend, key),
-      },
-      palette(),
+    sendPng(
+      res,
+      cardSvg(
+        amounts,
+        !url.searchParams.has("v"),
+        {
+          unit: UNIT,
+          caption: CAPTION,
+          labels: await labelsOf(opts.backend, key),
+        },
+        palette(),
+      ),
     );
-    const png = new Resvg(svg, {
-      font: { loadSystemFonts: false, fontFiles: fontFiles() },
-    })
-      .render()
-      .asPng();
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "public, max-age=86400");
-    res.end(png);
     return;
   }
   const site = `${origin(req)}${opts.base}`;
@@ -467,6 +482,11 @@ export function circlesRoutes(
         : url.pathname;
     if (path === "/external-circles.json") {
       await external(res);
+      return true;
+    }
+    if (path === "/card.png") {
+      const colours = palette();
+      sendPng(res, siteCardSvg(SITE_CARD, colours.slices.length, colours));
       return true;
     }
     if (path === "/pin-rationale") {
