@@ -37,6 +37,8 @@ const cart = {
   /** {credential} is a key hash no witness has been produced for yet. */
   signMissing: "Waiting for a signature from {credential}.",
   signHeldHere: "The connected wallet holds this key.",
+  signWithheld:
+    "The connected wallet holds this key but did not sign with it. Some wallets, Vespr among them, do not sign a survey response with a DRep key. Restore the same seed phrase in another wallet (Eternl signs with it), connect it here and sign again, or respond from the command line.",
   signComplete: "Signed.",
   signSwitchWallet:
     "Connect the wallet holding each key and sign again — disconnecting keeps the signatures already gathered. Each transaction is sent as soon as it holds every signature it needs, and the ones behind it wait for it.",

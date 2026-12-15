@@ -35,6 +35,8 @@ const cart: Messages = {
   signingHeading: "En cours de publication",
   signMissing: "En attente d'une signature de {credential}.",
   signHeldHere: "Le portefeuille connecté détient cette clé.",
+  signWithheld:
+    "Le portefeuille connecté détient cette clé mais n'a pas signé avec elle. Certains portefeuilles, dont Vespr, ne signent pas une réponse à un sondage avec une clé de DRep. Restaurez la même phrase de récupération dans un autre portefeuille (Eternl signe avec elle), connectez-le ici et signez à nouveau, ou répondez en ligne de commande.",
   signComplete: "Signée.",
   signSwitchWallet:
     "Connectez le portefeuille qui détient chaque clé et signez à nouveau — vous déconnecter ne perd pas les signatures déjà obtenues. Chaque transaction part dès qu'elle a toutes les signatures qu'il lui faut, et celles qui la suivent l'attendent.",

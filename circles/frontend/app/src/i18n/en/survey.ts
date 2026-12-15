@@ -182,7 +182,7 @@ const survey = {
   combinedMedian: "Median total",
   combinedVoices: "Circles counted",
   combinedSplit:
-    "Average amount per category, over the {count} circles that use this survey's categories. A circle with categories of its own counts toward the totals only.",
+    "Average amount per category, over the circles that use this survey's categories ({count}). A circle with categories of its own counts toward the totals only.",
   circleLimits: "Each category takes {min} to {max} ada.",
   circleLimitsOutside:
     "Each category takes {min} to {max} ada. Outside that: {options}. The response cannot be submitted until these are changed.",

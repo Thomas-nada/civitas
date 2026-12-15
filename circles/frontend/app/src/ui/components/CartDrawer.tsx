@@ -264,7 +264,14 @@ const SigningTxCard: Component<{ tx: BuiltTx; index: number }> = (props) => {
           {(hex) => (
             <div class={css.txWarn}>
               {t("cart.signMissing", { credential: shortHash(hex) })}
-              <Show when={held().has(hex)}> {t("cart.signHeldHere")}</Show>
+              <Show when={held().has(hex)}>
+                {" "}
+                {t(
+                  app.signAsked() === app.wallet()
+                    ? "cart.signWithheld"
+                    : "cart.signHeldHere",
+                )}
+              </Show>
             </div>
           )}
         </For>
