@@ -23,11 +23,9 @@ redirects to the calendar.
 
 Which network and backend it uses, and where it is mounted, are in
 `circles/frontend/app/.env.deploy`; the survey it focuses on, per network, is
-`FOCUS_SURVEY` in `circles/frontend/app/src/brand.ts`. It is on **Preview**
-with a test survey. Moving to mainnet means changing the build's network in
-`circles/frontend/app/package.json` (`vite build --mode mainnet`), declaring
-the mainnet backend in `.env.deploy`, and adding the real survey's key to
-`FOCUS_SURVEY`.
+`FOCUS_SURVEY` in `circles/frontend/app/src/brand.ts`. It is on **mainnet**; the
+build's network is set in `circles/frontend/app/package.json`
+(`vite build --mode mainnet`).
 
 ## Purpose
 
