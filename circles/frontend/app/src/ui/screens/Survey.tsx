@@ -142,6 +142,18 @@ export const Survey: Component = () => {
   // definition (count forms, blank titles) until/unless it resolves.
   const pres = usePresentation(() => survey()?.record.definition);
   const def = (): SurveyDefinition | undefined => pres.def();
+
+  // On a site about one survey the wallet's role is the one it answers as, so
+  // the header never shows a role this survey turns away.
+  createEffect(() => {
+    const eligible: readonly number[] | undefined =
+      survey()?.record.definition.eligibleRoles;
+    if (!focusSurvey() || !eligible || eligible.length === 0) return;
+    const active = app.activeRole();
+    if (active !== null && eligible.includes(active)) return;
+    const role = app.claimableRoles().find((r) => eligible.includes(r));
+    if (role !== undefined) app.setActiveRole(role);
+  });
   usePageTitle(() => def() && (def()!.title || t("survey.untitledSurvey")));
 
   // Audit the raw responses for this survey: `counted` is the valid, deduped

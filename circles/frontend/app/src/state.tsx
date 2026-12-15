@@ -300,6 +300,11 @@ interface AppState {
    * connecting another wallet: transactions already witnessed are skipped, so
    * only the outstanding signatures are prompted for.
    */
+  /**
+   * The wallet last asked to sign, once it answered without an error. A key it
+   * holds and a transaction still misses is then one it would not sign with.
+   */
+  readonly signAsked: Accessor<ConnectedWallet | null>;
   signWithWallet(): Promise<void>;
   /**
    * Throw away what is left of the built chain and the signatures gathered for
@@ -714,6 +719,7 @@ export const AppProvider: ParentComponent = (props) => {
   // a reload costs the built bytes and nothing durable.
   const [signing, setSigning] = createSignal<readonly BuiltTx[]>([]);
   const [signError, setSignError] = createSignal<string | null>(null);
+  const [signAsked, setSignAsked] = createSignal<ConnectedWallet | null>(null);
 
   // Take the chain as far as the connected wallet allows: sign what it holds
   // keys for, publish each transaction as soon as it is complete. Never throws:
@@ -746,6 +752,7 @@ export const AppProvider: ParentComponent = (props) => {
     });
     setSigning(txs);
     setSignError(error);
+    setSignAsked(error === null ? w : null);
     if (txs.length > 0) setOpenMenu("cart"); // the drawer names what is left
     return hashes;
   };
@@ -983,12 +990,14 @@ export const AppProvider: ParentComponent = (props) => {
     setOpenMenu: (menu) => setOpenMenu(menu),
     signing,
     signError,
+    signAsked,
     signWithWallet: async () => {
       await advance();
     },
     discardSigning: () => {
       setSigning([]);
       setSignError(null);
+      setSignAsked(null);
     },
     cartLocked: () => signing().length > 0,
     pendingTxs,

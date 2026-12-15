@@ -17,6 +17,7 @@ import {
 } from "cip-179";
 
 import { SurveyUnavailableError } from "cardano-tessera-client";
+import { focusSurvey } from "~/brand";
 import { useApp } from "~/state";
 import { dedupeResponses, findSurvey, refKey } from "cip-179/domain";
 import type { Responder } from "cardano-tessera-respond-core";
@@ -452,7 +453,7 @@ export const Respond: Component = () => {
           replacing={draft.prior() !== undefined}
           submitting={submission.submitting()}
           mismatch={mismatch()}
-          cartless={offline()}
+          cartless={offline() || focusSurvey() !== undefined}
           blocked={submitBlocked()}
           warning={deadline.warning()}
           network={app.config.network}

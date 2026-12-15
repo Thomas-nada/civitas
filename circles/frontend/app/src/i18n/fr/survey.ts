@@ -168,7 +168,7 @@ const survey: Messages = {
   combinedMedian: "Total médian",
   combinedVoices: "Cercles comptés",
   combinedSplit:
-    "Montant moyen par catégorie, sur les {count} cercles qui utilisent les catégories de ce sondage. Un cercle aux catégories propres ne compte que dans les totaux.",
+    "Montant moyen par catégorie, sur les cercles qui utilisent les catégories de ce sondage ({count}). Un cercle aux catégories propres ne compte que dans les totaux.",
   circleLimits: "Chaque catégorie accepte de {min} à {max} ada.",
   circleLimitsOutside:
     "Chaque catégorie accepte de {min} à {max} ada. Hors limites : {options}. La réponse ne peut pas être soumise tant qu'elles ne sont pas modifiées.",
