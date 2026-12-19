@@ -49,8 +49,6 @@ const NOTES: readonly MsgKey[] = [
   "survey.methodNote1",
   "survey.methodNote2",
   "survey.methodNote3",
-  "survey.methodNote4",
-  "survey.methodNote5",
 ];
 
 const External: Component<{ href: string; children: string }> = (props) => (

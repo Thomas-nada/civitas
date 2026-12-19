@@ -187,7 +187,8 @@ const survey = {
   combinedMedian: "Median total",
   combinedVoices: "Circles counted",
   combinedSplit:
-    "Average amount per category, over the circles that use this survey's categories ({count}). A circle with categories of its own counts toward the totals only.",
+    "Average amount per category. Money a circle gives to a category of its own, or does not split, is shown as Other.",
+  combinedOther: "Other",
   circleLimits: "Each category takes {min} to {max} ada.",
   circleLimitsOutside:
     "Each category takes {min} to {max} ada. Outside that: {options}. The response cannot be submitted until these are changed.",
@@ -210,7 +211,7 @@ const survey = {
   combinedHow: "How these figures are calculated",
   methodTitle: "How the two circles are calculated",
   methodWhy:
-    "Intersect has said it will revise the 2027 Net Change Limit from the circles the community has published, the on-chain survey and DReps' vote rationales, and that it will average the allocations weighted by DRep voting power. So the results page shows two circles: what everyone who published a circle asked for, and what DReps asked for when each counts by the ada delegated to it. Civitas is a community tool, not Intersect's: these figures are its own reading of public data, not Intersect's calculation.",
+    "Intersect has said it will revise the 2027 Net Change Limit from what the community and DReps publish, averaging the allocations weighted by DRep voting power. So the results page shows two circles: what everyone who published a circle asked for, and what DReps asked for when each counts by the ada delegated to it. Civitas is a community tool, not Intersect's: these figures are its own reading of public data, not Intersect's calculation.",
   methodPost: "Intersect's post on how it will revise the limit",
   methodAllTitle: "All circles combined",
   methodAll1:
@@ -218,14 +219,14 @@ const survey = {
   methodAll2:
     "The average total is the totals added up and divided by the number of circles. The median total is the middle one: half asked for more, half for less.",
   methodAll3:
-    "Someone listed on several sites counts once for each site. The circle drawn under the figures is the average amount per category, over the circles that use only this survey's seven categories.",
+    "Someone listed on several sites counts once for each site. The circle shows the average amount per category. Money a circle gives to a category of its own, or does not split, is drawn as Other, so the circle adds up to the average total.",
   methodDrepTitle: "DRep-weighted average",
   methodDrep1:
     "Only active DReps count. Each counts by its voting power: the ada delegated to it, read from the chain through Koios.",
   methodDrep2:
     "A DRep counts once. If they answered the on-chain survey, that response is used, because it is signed with their DRep key. Otherwise their latest circle on another site is used.",
   methodDrep3:
-    "The average total is each DRep's total multiplied by its voting power, added up, and divided by all the voting power counted. Each category's amount is averaged the same way.",
+    "The average total is each DRep's total multiplied by its voting power, added up, and divided by all the voting power counted. Each category's amount is averaged the same way, so the circle adds up to the average total.",
   methodDrep4:
     "The median total is the total at which half of the voting power counted has been passed.",
   methodSourcesTitle: "Sources",
@@ -245,10 +246,6 @@ const survey = {
     "A few large DReps carry most of the voting power counted, so one new circle from a large DRep can move the weighted average by tens of millions.",
   methodNote3:
     "The DReps counted hold a small part of all delegated voting power. Most DReps have not published a circle.",
-  methodNote4:
-    "A DRep who gave a number only in a vote rationale, with no circle, is not counted here.",
-  methodNote5:
-    "Under each average total, the circle can add up to a different figure. The average total is over every circle counted; the circle is over those that split their total across this survey's categories only.",
   guideTitle: "How to respond",
   guideIntro:
     "This survey is for DReps. Pick the way that matches how you hold your DRep key.",

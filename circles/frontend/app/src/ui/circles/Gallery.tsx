@@ -106,16 +106,8 @@ const CombinedView: Component<{
           </div>
         </Show>
       </dl>
-      <Show when={props.of.split}>
-        {(split) => (
-          <>
-            <p class={css.status}>
-              {t("survey.combinedSplit", { count: props.of.splitVoices })}
-            </p>
-            <CircleFigure circle={split()} label={props.title} />
-          </>
-        )}
-      </Show>
+      <p class={css.status}>{t("survey.combinedSplit")}</p>
+      <CircleFigure circle={props.of.split} label={props.title} />
     </div>
   </section>
 );
@@ -190,18 +182,23 @@ export const CircleGallery: ParentComponent<{
       ? combine(
           s,
           circles().map((c) => c.circle),
+          t("survey.combinedOther"),
         )
       : null;
   });
   const combined = createMemo(() => {
     const s = spec();
     return s
-      ? combine(s, [
-          ...circles().map((c) => c.circle),
-          ...external().flatMap((g) =>
-            g.circles.filter((c) => !isBaseline(c.from)).map((c) => c.circle),
-          ),
-        ])
+      ? combine(
+          s,
+          [
+            ...circles().map((c) => c.circle),
+            ...external().flatMap((g) =>
+              g.circles.filter((c) => !isBaseline(c.from)).map((c) => c.circle),
+            ),
+          ],
+          t("survey.combinedOther"),
+        )
       : null;
   });
   const drepCircles = createMemo(() =>
@@ -250,6 +247,7 @@ export const CircleGallery: ParentComponent<{
       ? combine(
           s,
           drawn.map((c) => c.circle),
+          t("survey.combinedOther"),
           drawn.map((c) => ada[c.drepId] ?? 0),
         )
       : null;
