@@ -1,6 +1,7 @@
 /**
  * Many circles as one: the average total, and the average amount per option
  * among the circles that split their total over the survey's own options.
+ * Given weights, every average is a weighted one.
  */
 
 import type { Circle, CircleSpec } from "./circle";
@@ -18,6 +19,8 @@ export interface Combined {
   readonly split: Circle | null;
   /** Circles the split averages. */
   readonly splitVoices: number;
+  /** The weight behind the totals: the number of circles when none was given. */
+  readonly weight: number;
 }
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
@@ -34,32 +37,54 @@ function splits(spec: CircleSpec, circle: Circle): boolean {
   );
 }
 
+/** The total at which half the weight has accumulated; two that meet there are averaged. */
+function median(
+  sorted: readonly { circle: Circle; weight: number }[],
+  all: number,
+): number {
+  let passed = 0;
+  for (const [i, { circle, weight }] of sorted.entries()) {
+    passed += weight;
+    if (passed * 2 > all) return circle.total;
+    if (passed * 2 === all)
+      return (circle.total + (sorted[i + 1]?.circle ?? circle).total) / 2;
+  }
+  return 0;
+}
+
 export function combine(
   spec: CircleSpec,
   circles: readonly Circle[],
+  weights?: readonly number[],
 ): Combined | null {
-  const counted = circles.filter((c) => c.total > 0);
+  const counted = circles
+    .map((circle, i) => ({ circle, weight: weights?.[i] ?? 1 }))
+    .filter(({ circle, weight }) => circle.total > 0 && weight > 0)
+    .sort((a, b) => a.circle.total - b.circle.total);
   if (counted.length === 0) return null;
-  const totals = counted.map((c) => c.total).sort((a, b) => a - b);
-  const mid = totals.length >> 1;
-  const split = counted.filter((c) => splits(spec, c));
+  const sum = (of: typeof counted): number =>
+    of.reduce((acc, { weight }) => acc + weight, 0);
+  const all = sum(counted);
+  const split = counted.filter(({ circle }) => splits(spec, circle));
+  const splitWeight = sum(split);
   const sums = spec.labels.map(() => 0);
-  for (const c of split)
-    for (const s of c.slices)
-      if (s.option < sums.length) sums[s.option]! += s.value;
+  for (const { circle, weight } of split)
+    for (const s of circle.slices)
+      if (s.option < sums.length) sums[s.option]! += s.value * weight;
   const slices = sums
     .map((sum, option) => ({
       option,
       label: spec.labels[option]!,
-      value: round2(sum / split.length),
+      value: round2(sum / splitWeight),
     }))
     .sort(largestFirst);
   return {
     voices: counted.length,
-    meanTotal: round2(totals.reduce((a, b) => a + b, 0) / totals.length),
-    medianTotal: round2(
-      totals.length % 2 ? totals[mid]! : (totals[mid - 1]! + totals[mid]!) / 2,
+    weight: all,
+    meanTotal: round2(
+      counted.reduce((acc, c) => acc + c.circle.total * c.weight, 0) / all,
     ),
+    medianTotal: round2(median(counted, all)),
     split:
       split.length > 0
         ? {

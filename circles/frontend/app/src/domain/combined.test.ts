@@ -40,6 +40,39 @@ describe("combine", () => {
     });
   });
 
+  it("weights every average, and leaves out a circle with no weight", () => {
+    const got = combine(
+      spec,
+      [
+        circle(100, [0, 100]),
+        circle(300, [0, 100], [1, 200]),
+        circle(900, [0, 900]),
+        circle(500),
+      ],
+      [3, 1, 0, 1],
+    )!;
+    expect(got.voices).toBe(3);
+    expect(got.weight).toBe(5);
+    expect(got.meanTotal).toBe(220);
+    expect(got.medianTotal).toBe(100);
+    expect(got.splitVoices).toBe(2);
+    expect(got.split).toEqual({
+      total: 150,
+      slices: [
+        { option: 0, label: "A", value: 100 },
+        { option: 1, label: "B", value: 50 },
+        { option: 2, label: "C", value: 0 },
+      ],
+    });
+  });
+
+  it("averages the two totals that meet at half the weight", () => {
+    expect(
+      combine(spec, [circle(100), circle(200), circle(400)], [2, 1, 1])!
+        .medianTotal,
+    ).toBe(150);
+  });
+
   it("lets a category of its own with no money in it pass", () => {
     const got = combine(spec, [circle(50, [0, 50], [9, 0])])!;
     expect(got.splitVoices).toBe(1);

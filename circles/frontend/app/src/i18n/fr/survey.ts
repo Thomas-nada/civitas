@@ -164,6 +164,11 @@ const survey: Messages = {
   combinedSurveyTitle: "Réponses au sondage CIP-179 réunies",
   combinedSurveyHint:
     "Uniquement les réponses à ce sondage, en moyenne, avec une voix par réponse.",
+  combinedDrepTitle: "Moyenne pondérée des DReps",
+  combinedDrepHint:
+    "Seulement les cercles des DReps actifs, chacun compté selon les ada qui lui sont délégués : un DRep plus grand pèse davantage sur la moyenne. Un DRep compte une fois : avec la réponse qu'il a signée ici, sinon avec son dernier cercle sur un autre site. Ce sont les autres sites qui indiquent quels auteurs sont des DReps ; Civitas ne le vérifie pas.",
+  combinedDrepVoices: "DReps comptés",
+  combinedPower: "Pouvoir de vote compté",
   combinedMean: "Total moyen",
   combinedMedian: "Total médian",
   combinedVoices: "Cercles comptés",

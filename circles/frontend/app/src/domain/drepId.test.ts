@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bytesToHex } from "cip-179/domain";
 import { drepId } from "cip-179/evolution";
 
-import { parseDrepId } from "./drepId";
+import { drepIdOf, parseDrepId } from "./drepId";
 
 const HASH = Uint8Array.from({ length: 28 }, (_, i) => i * 7 + 3);
 const hex = bytesToHex(HASH);
@@ -46,5 +46,14 @@ describe("parseDrepId", () => {
       "stake1uyehkck0lajq8gr28t9uxnuvgcqrc6070x3k9r8048z8y5gh6ffgw",
     ])
       expect(parseDrepId(bad), bad).toBeNull();
+  });
+});
+
+describe("drepIdOf", () => {
+  it("writes the id the library writes, for a key and for a script", () => {
+    const key = { type: "key", keyHash: HASH } as const;
+    const script = { type: "script", scriptHash: HASH } as const;
+    expect(drepIdOf(key)).toBe(drepId(key));
+    expect(drepIdOf(script)).toBe(drepId(script));
   });
 });

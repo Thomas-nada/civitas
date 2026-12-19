@@ -118,6 +118,8 @@ describe("circleOfExternal", () => {
         { domain: null, label: "Reserve", value: 10 },
         { domain: "b", label: "Mine", value: 30 },
       ],
+      drepId: null,
+      postedOn: null,
     });
     expect(circle.total).toBe(40);
     expect(circle.slices[0]).toEqual({ option: 1, label: "Mine", value: 30 });

@@ -6,7 +6,9 @@
  * `<base>/share/<survey key>.png?v=…` its image,
  * `<base>/card.png` the image the site itself is previewed under,
  * `<base>/external-circles.json` the circles other sites have collected,
- * fetched here because not all of them allow a cross-origin read, and
+ * fetched here because not all of them allow a cross-origin read,
+ * `<base>/drep-power.json?ids=…` the voting power of the DReps among their
+ * authors, which Koios does not let a browser read without a token, and
  * `POST <base>/pin-rationale` hosts a respondent's rationale on IPFS under
  * the host's own account.
  *
@@ -345,6 +347,69 @@ async function bodyOf(
   return Buffer.concat(chunks).toString("utf8");
 }
 
+/** The circle sites name mainnet DReps. */
+const KOIOS = "https://api.koios.rest/api/v1";
+/** More DReps than a page of circles names; the rest of a longer list is not looked up. */
+const POWER_IDS = 300;
+const POWER_KEPT = 5000;
+
+/** Each DRep's voting power in millions of ada, 0 for one that is not active. */
+const power = new Map<string, { at: number; ada: number }>();
+
+/** `{ [drep id]: millions of ada }` for the active DReps among `ids`. */
+async function drepPower(url: URL, res: ServerResponse): Promise<void> {
+  const ids = [
+    ...new Set(
+      (url.searchParams.get("ids") ?? "")
+        .split(",")
+        .filter((id) => /^drep1[0-9a-z]{50,60}$/.test(id)),
+    ),
+  ].slice(0, POWER_IDS);
+  const now = Date.now();
+  const stale = ids.filter((id) => now - (power.get(id)?.at ?? 0) > FRESH_MS);
+  if (stale.length > 0) {
+    try {
+      const got = await fetch(`${KOIOS}/drep_info`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ _drep_ids: stale }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!got.ok) throw new Error(`HTTP ${got.status}`);
+      const rows = (await got.json()) as {
+        drep_id?: unknown;
+        drep_status?: unknown;
+        active?: unknown;
+        amount?: unknown;
+      }[];
+      if (power.size > POWER_KEPT) power.clear();
+      for (const id of stale) power.set(id, { at: now, ada: 0 });
+      for (const row of rows) {
+        const ada = Number(row.amount) / 1e12;
+        if (
+          typeof row.drep_id === "string" &&
+          row.drep_status === "registered" &&
+          row.active === true &&
+          Number.isFinite(ada)
+        )
+          power.set(row.drep_id, { at: now, ada });
+      }
+    } catch (err) {
+      console.warn(`[drep power] ${String(err)}`);
+    }
+  }
+  json(
+    res,
+    200,
+    Object.fromEntries(
+      ids.flatMap((id) => {
+        const ada = power.get(id)?.ada ?? 0;
+        return ada > 0 ? [[id, ada]] : [];
+      }),
+    ),
+  );
+}
+
 /**
  * Pinning spends the host's storage on anyone's words, so it is rationed:
  * this many pins per address in the window, and this many in all per day.
@@ -482,6 +547,10 @@ export function circlesRoutes(
         : url.pathname;
     if (path === "/external-circles.json") {
       await external(res);
+      return true;
+    }
+    if (path === "/drep-power.json") {
+      await drepPower(url, res);
       return true;
     }
     if (path === "/card.png") {

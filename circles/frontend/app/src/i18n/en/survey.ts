@@ -178,6 +178,11 @@ const survey = {
   combinedSurveyTitle: "CIP-179 survey responses combined",
   combinedSurveyHint:
     "Only the responses to this survey, averaged with one voice per response.",
+  combinedDrepTitle: "DRep-weighted average",
+  combinedDrepHint:
+    "Only the circles of active DReps, each counted by the ada delegated to it, so a larger DRep moves the average more. A DRep counts once: with the response they signed here, or else their latest circle on another site. The other sites say which authors are DReps; Civitas does not check it.",
+  combinedDrepVoices: "DReps counted",
+  combinedPower: "Voting power counted",
   combinedMean: "Average total",
   combinedMedian: "Median total",
   combinedVoices: "Circles counted",

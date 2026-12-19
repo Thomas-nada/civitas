@@ -16,7 +16,8 @@ This repo contains:
 app, built by `npm run build:circles` (a pnpm workspace, so the script fetches
 pnpm through `npx`) and served by `server.js`, which also answers its share
 links (`/circles/share/…`), the circles it collects from other sites
-(`/circles/external-circles.json`), and hosts respondents' rationales on IPFS
+(`/circles/external-circles.json`), the voting power of the DReps among
+their authors (`/circles/drep-power.json`, read from Koios), and hosts respondents' rationales on IPFS
 (`POST /circles/pin-rationale`, using `BLOCKFROST_IPFS_KEY`, rationed per
 address and per day). It stays up while the rest of Civitas
 redirects to the calendar.
