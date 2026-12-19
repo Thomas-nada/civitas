@@ -284,7 +284,8 @@
   cursor: pointer;
   font-weight: 600;
 }
-.guide ol {
+.guide ol,
+.methodList {
   margin: 8px 0 0;
   padding-left: 20px;
   color: var(--muted);

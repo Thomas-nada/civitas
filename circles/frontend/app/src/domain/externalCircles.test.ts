@@ -17,6 +17,8 @@ describe("parseDrepCircles", () => {
       {
         name: "A",
         post_url: "https://x.com/a/status/1",
+        posted_at: "2026-12-12T13:56:05Z",
+        drep_id: "drep1ytfwpmt2fvdnyvlswyjyggpf8alwkpm7ha6cua9nsak525ssmvm57",
         proposed_ncl_ada: 200_000_000,
         allocations: [
           { label: "Core dev", domains: ["core"], ada: 150_000_000 },
@@ -42,8 +44,17 @@ describe("parseDrepCircles", () => {
           },
           { domain: null, label: "Both", value: 50 },
         ],
+        drepId: "drep1ytfwpmt2fvdnyvlswyjyggpf8alwkpm7ha6cua9nsak525ssmvm57",
+        postedOn: "2026-12-12",
       },
-      { author: "No numbers", postUrl: null, total: null, slices: [] },
+      {
+        author: "No numbers",
+        postUrl: null,
+        total: null,
+        slices: [],
+        drepId: null,
+        postedOn: null,
+      },
     ]);
   });
 
@@ -55,6 +66,7 @@ describe("parseDrepCircles", () => {
 describe("parseCardanoCircles", () => {
   const page = (records: unknown): string =>
     `<script id="budget-data" type="application/json">${JSON.stringify(records)}</script>
+     <script id="drep-data" type="application/json">{"dreps":{"b":{"id":"drep1ytfwpmt2fvdnyvlswyjyggpf8alwkpm7ha6cua9nsak525ssmvm57"}}}</script>
      <script>const palette = { core: ['Core development & maintenance', '#a8cf81'],
        risk: ['Legal, security & risk management', '#93bfcf'] };</script>`;
 
@@ -62,8 +74,9 @@ describe("parseCardanoCircles", () => {
     const records = [
       {
         author: "B",
-        handle: "b",
+        handle: "B",
         post: "2",
+        date: "2026-12-18",
         total: 250,
         rows: [
           ["core", 90, "Leios & core"],
@@ -76,7 +89,7 @@ describe("parseCardanoCircles", () => {
     expect(parseCardanoCircles(page(records))).toEqual([
       {
         author: "B",
-        postUrl: "https://x.com/b/status/2",
+        postUrl: "https://x.com/B/status/2",
         total: 250,
         slices: [
           {
@@ -90,8 +103,17 @@ describe("parseCardanoCircles", () => {
             value: 40,
           },
         ],
+        drepId: "drep1ytfwpmt2fvdnyvlswyjyggpf8alwkpm7ha6cua9nsak525ssmvm57",
+        postedOn: "2026-12-18",
       },
-      { author: "Framework", postUrl: null, total: null, slices: [] },
+      {
+        author: "Framework",
+        postUrl: null,
+        total: null,
+        slices: [],
+        drepId: null,
+        postedOn: null,
+      },
     ]);
   });
 
@@ -117,10 +139,10 @@ describe("drep.forum", () => {
       <ul><li>Adoption &amp; Ecosystem Growth: 96.25M (proposal 252M)</li>
       <li>Applied Research: 0 (proposal 15M)</li>
       <li>Core: 1.1B (proposal 150M)</li></ul>
-      <p><a href="/drep/drep1x">profile</a></p></main>`;
+      <p><a href="/drep/drep1ytfwpmt2fvdnyvlswyjyggpf8alwkpm7ha6cua9nsak525ssmvm57">profile</a></p></main>`;
 
   it("reads a circle page's author, total, amounts and post", () => {
-    const post = ` Copied from <a href="https://x.com/d/status/3">the post</a>`;
+    const post = ` Copied from <a href="https://x.com/d/status/3">the DRep's post on X of December 4, 2026</a>`;
     expect(parseDrepForumCircle(page(post), "https://drep.forum/x")).toEqual({
       author: "Dan's pool",
       postUrl: "https://x.com/d/status/3",
@@ -134,13 +156,18 @@ describe("drep.forum", () => {
         { domain: "Applied Research", label: "Applied Research", value: 0 },
         { domain: "Core", label: "Core", value: 1100 },
       ],
+      drepId: "drep1ytfwpmt2fvdnyvlswyjyggpf8alwkpm7ha6cua9nsak525ssmvm57",
+      postedOn: "2026-12-04",
     });
   });
 
-  it("points at the circle's own page when it names no post", () => {
-    expect(
-      parseDrepForumCircle(page(""), "https://drep.forum/x")?.postUrl,
-    ).toBe("https://drep.forum/x");
+  it("points at the circle's own page when it names no post, and reads the day it was saved", () => {
+    const circle = parseDrepForumCircle(
+      page(" Saved December 16, 2026."),
+      "https://drep.forum/x",
+    );
+    expect(circle?.postUrl).toBe("https://drep.forum/x");
+    expect(circle?.postedOn).toBe("2026-12-16");
   });
 
   it("is null for a page that is not a circle's", () => {

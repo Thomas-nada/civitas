@@ -1,5 +1,5 @@
 /**
- * The focused survey's page as four tabs, the open one named in the address
+ * The focused survey's page as five tabs, the open one named in the address
  * so each can be linked to.
  */
 
@@ -10,7 +10,7 @@ import { focusSurvey } from "~/brand";
 import { t } from "~/i18n";
 import { SegmentedToggle } from "~/ui/components/SegmentedToggle";
 
-const TABS = ["results", "survey", "circles", "guide"] as const;
+const TABS = ["results", "survey", "circles", "guide", "method"] as const;
 export type SurveyTab = (typeof TABS)[number];
 
 const LABEL = {
@@ -18,6 +18,7 @@ const LABEL = {
   survey: "survey.tabSurvey",
   circles: "survey.tabCircles",
   guide: "survey.tabGuide",
+  method: "survey.tabMethod",
 } as const;
 
 /** The open tab, or undefined where the page is not tabbed: it shows it all. */

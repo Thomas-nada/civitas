@@ -164,11 +164,17 @@ const survey: Messages = {
   combinedSurveyTitle: "Réponses au sondage CIP-179 réunies",
   combinedSurveyHint:
     "Uniquement les réponses à ce sondage, en moyenne, avec une voix par réponse.",
+  combinedDrepTitle: "Moyenne pondérée des DReps",
+  combinedDrepHint:
+    "Seulement les cercles des DReps actifs, chacun compté selon les ada qui lui sont délégués : un DRep plus grand pèse davantage sur la moyenne. Un DRep compte une fois : avec la réponse qu'il a signée ici, sinon avec son dernier cercle sur un autre site. Ce sont les autres sites qui indiquent quels auteurs sont des DReps ; Civitas ne le vérifie pas.",
+  combinedDrepVoices: "DReps comptés",
+  combinedPower: "Pouvoir de vote compté",
   combinedMean: "Total moyen",
   combinedMedian: "Total médian",
   combinedVoices: "Cercles comptés",
   combinedSplit:
-    "Montant moyen par catégorie, sur les cercles qui utilisent les catégories de ce sondage ({count}). Un cercle aux catégories propres ne compte que dans les totaux.",
+    "Montant moyen par catégorie. L'argent qu'un cercle donne à une catégorie qui lui est propre, ou ne répartit pas, apparaît sous Autre.",
+  combinedOther: "Autre",
   circleLimits: "Chaque catégorie accepte de {min} à {max} ada.",
   circleLimitsOutside:
     "Chaque catégorie accepte de {min} à {max} ada. Hors limites : {options}. La réponse ne peut pas être soumise tant qu'elles ne sont pas modifiées.",
@@ -187,6 +193,47 @@ const survey: Messages = {
   tabSurvey: "Sondage",
   tabCircles: "Cercles",
   tabGuide: "Guide",
+  tabMethod: "Notre calcul",
+  combinedHow: "Comment ces chiffres sont calculés",
+  methodTitle: "Comment les deux cercles sont calculés",
+  methodWhy:
+    "Intersect a annoncé qu'elle réviserait la limite de variation nette 2027 à partir de ce que publient la communauté et les DReps, en faisant la moyenne des répartitions pondérée par le pouvoir de vote des DReps. La page des résultats montre donc deux cercles : ce qu'ont demandé tous ceux qui ont publié un cercle, et ce qu'ont demandé les DReps lorsque chacun compte selon les ada qui lui sont délégués. Civitas est un outil communautaire, pas celui d'Intersect : ces chiffres sont sa propre lecture de données publiques, pas le calcul d'Intersect.",
+  methodPost: "La publication d'Intersect sur la révision de la limite",
+  methodAllTitle: "Tous les cercles réunis",
+  methodAll1:
+    "Chaque cercle qui a un total compte une fois : chaque réponse au sondage sur la chaîne et chaque cercle recueilli sur les autres sites. Le cercle de 520M d'Intersect est la proposition à laquelle les autres répondent ; il est donc laissé de côté.",
+  methodAll2:
+    "Le total moyen est la somme des totaux divisée par le nombre de cercles. Le total médian est celui du milieu : la moitié a demandé plus, la moitié moins.",
+  methodAll3:
+    "Une personne présente sur plusieurs sites compte une fois par site. Le cercle montre le montant moyen par catégorie. L'argent qu'un cercle donne à une catégorie qui lui est propre, ou ne répartit pas, est dessiné sous Autre : le cercle donne ainsi le total moyen.",
+  methodDrepTitle: "Moyenne pondérée des DReps",
+  methodDrep1:
+    "Seuls les DReps actifs comptent. Chacun compte selon son pouvoir de vote : les ada qui lui sont délégués, lus sur la chaîne via Koios.",
+  methodDrep2:
+    "Un DRep compte une fois. S'il a répondu au sondage sur la chaîne, c'est cette réponse qui est retenue, car elle est signée avec sa clé de DRep. Sinon, c'est son dernier cercle sur un autre site.",
+  methodDrep3:
+    "Le total moyen est le total de chaque DRep multiplié par son pouvoir de vote, le tout additionné puis divisé par l'ensemble du pouvoir de vote compté. Le montant de chaque catégorie est calculé de la même façon : le cercle donne ainsi le total moyen.",
+  methodDrep4:
+    "Le total médian est le total auquel la moitié du pouvoir de vote compté est dépassée.",
+  methodSourcesTitle: "Sources",
+  methodSourceSurveyName: "Le sondage sur la chaîne",
+  methodSourceSurvey:
+    "des réponses enregistrées sur Cardano, chacune signée avec la clé de DRep du répondant.",
+  methodSourceCopied:
+    "des cercles que son responsable recopie de publications sur X, avec le DRep de chaque auteur lorsqu'il est connu.",
+  methodSourceForum:
+    "des cercles dessinés sur le site ou recopiés de publications sur X. Le site indique les DReps qu'il a vérifiés ; Civitas compte aussi les non vérifiés.",
+  methodSourcesFresh:
+    "Les autres sites sont relus toutes les dix minutes, et le pouvoir de vote aussi souvent. Intersect ne possède ni n'exploite aucun de ces outils.",
+  methodNotesTitle: "Bon à savoir",
+  methodNote4:
+    "D'autres outils peuvent afficher des chiffres différents à partir des mêmes cercles. Chacun lit ses propres sites, décide lui-même quels auteurs sont des DReps et lequel des cercles d'un DRep retenir, lit le pouvoir de vote à son propre moment, et peut classer l'argent dans d'autres catégories. Civitas compte les DReps que l'une de ses sources désigne ; il en compte donc en général plus qu'un site seul.",
+  methodNote1:
+    "Les auteurs qui sont des DReps sont ceux que les autres sites indiquent. Civitas ne le vérifie pas. Seule une réponse au sondage sur la chaîne prouve qu'elle vient du DRep.",
+  methodNote2:
+    "Quelques grands DReps détiennent l'essentiel du pouvoir de vote compté : un nouveau cercle d'un grand DRep peut déplacer la moyenne pondérée de dizaines de millions.",
+  methodNote3:
+    "Les DReps comptés détiennent une petite part de tout le pouvoir de vote délégué. La plupart des DReps n'ont pas publié de cercle.",
   guideTitle: "Comment répondre",
   guideIntro:
     "Ce sondage s'adresse aux DReps. Choisissez la façon qui correspond à la manière dont vous détenez votre clé DRep.",

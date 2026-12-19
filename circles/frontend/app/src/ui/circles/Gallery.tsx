@@ -14,7 +14,9 @@ import {
 } from "solid-js";
 import { A } from "@solidjs/router";
 import { combine, type Combined } from "~/domain/combined";
-import type { SurveyDefinition } from "cip-179";
+import { onePerDrep, type DrepCircle } from "~/domain/drepCircles";
+import { drepIdOf } from "~/domain/drepId";
+import { Role, type SurveyDefinition } from "cip-179";
 import type { ResponseRecord } from "cip-179/domain";
 
 import {
@@ -52,6 +54,16 @@ export async function fetchExternal(): Promise<ExternalSource[]> {
   }
 }
 
+/** Each DRep's voting power in millions of ada, from the app's own server; empty where none answers. */
+async function fetchDrepPower(ids: string): Promise<Record<string, number>> {
+  try {
+    const res = await fetch(`${appBase()}/drep-power.json?ids=${ids}`);
+    return res.ok ? ((await res.json()) as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+
 /** A response's author as the gallery names them: role and short credential. */
 export const responder = (rec: ResponseRecord): string =>
   `${roleLabel(rec.response.role)} ${shortCred(rec.response.credential)}`;
@@ -61,6 +73,8 @@ const CombinedView: Component<{
   of: Combined;
   title: string;
   hint: string;
+  /** The circles are weighted by voting power, which is shown beside their number. */
+  byPower?: boolean;
 }> = (props) => (
   <section class={css.combined}>
     <h2 class={css.heading}>{props.title}</h2>
@@ -76,20 +90,24 @@ const CombinedView: Component<{
           <dd>{amount(props.of.medianTotal)}</dd>
         </div>
         <div>
-          <dt>{t("survey.combinedVoices")}</dt>
+          <dt>
+            {t(
+              props.byPower
+                ? "survey.combinedDrepVoices"
+                : "survey.combinedVoices",
+            )}
+          </dt>
           <dd>{props.of.voices}</dd>
         </div>
+        <Show when={props.byPower}>
+          <div>
+            <dt>{t("survey.combinedPower")}</dt>
+            <dd>{amount(Math.round(props.of.weight))}</dd>
+          </div>
+        </Show>
       </dl>
-      <Show when={props.of.split}>
-        {(split) => (
-          <>
-            <p class={css.status}>
-              {t("survey.combinedSplit", { count: props.of.splitVoices })}
-            </p>
-            <CircleFigure circle={split()} label={props.title} />
-          </>
-        )}
-      </Show>
+      <p class={css.status}>{t("survey.combinedSplit")}</p>
+      <CircleFigure circle={props.of.split} label={props.title} />
     </div>
   </section>
 );
@@ -164,18 +182,74 @@ export const CircleGallery: ParentComponent<{
       ? combine(
           s,
           circles().map((c) => c.circle),
+          t("survey.combinedOther"),
         )
       : null;
   });
   const combined = createMemo(() => {
     const s = spec();
     return s
-      ? combine(s, [
-          ...circles().map((c) => c.circle),
-          ...external().flatMap((g) =>
-            g.circles.filter((c) => !isBaseline(c.from)).map((c) => c.circle),
-          ),
-        ])
+      ? combine(
+          s,
+          [
+            ...circles().map((c) => c.circle),
+            ...external().flatMap((g) =>
+              g.circles.filter((c) => !isBaseline(c.from)).map((c) => c.circle),
+            ),
+          ],
+          t("survey.combinedOther"),
+        )
+      : null;
+  });
+  const drepCircles = createMemo(() =>
+    onePerDrep([
+      ...circles().flatMap(({ rec, circle }): DrepCircle[] =>
+        rec.response.role === Role.DRep
+          ? [
+              {
+                drepId: drepIdOf(rec.response.credential),
+                circle,
+                signed: true,
+                postedOn: null,
+              },
+            ]
+          : [],
+      ),
+      ...external().flatMap((g) =>
+        g.circles.flatMap(({ from, circle }): DrepCircle[] =>
+          from.drepId && !isBaseline(from)
+            ? [
+                {
+                  drepId: from.drepId,
+                  circle,
+                  signed: false,
+                  postedOn: from.postedOn,
+                },
+              ]
+            : [],
+        ),
+      ),
+    ]),
+  );
+  const [power] = createResource(
+    () =>
+      drepCircles()
+        .map((c) => c.drepId)
+        .sort()
+        .join(",") || null,
+    fetchDrepPower,
+  );
+  const byDrepPower = createMemo(() => {
+    const s = spec();
+    const ada = power();
+    const drawn = drepCircles();
+    return s && ada
+      ? combine(
+          s,
+          drawn.map((c) => c.circle),
+          t("survey.combinedOther"),
+          drawn.map((c) => ada[c.drepId] ?? 0),
+        )
       : null;
   });
 
@@ -185,12 +259,32 @@ export const CircleGallery: ParentComponent<{
         {(all) => (
           <>
             <h2 class={css.sectionTitle}>{t("survey.combinedHeading")}</h2>
+            <Show when={props.tab}>
+              <p class={css.hint}>
+                <A
+                  href={`/survey/${encodeURIComponent(props.keyStr)}?tab=method`}
+                  class={kit.link}
+                >
+                  {t("survey.combinedHow")}
+                </A>
+              </p>
+            </Show>
             <div class={css.combinedPair}>
               <CombinedView
                 of={all()}
                 title={t("survey.combinedTitle")}
                 hint={t("survey.combinedHint")}
               />
+              <Show when={byDrepPower()}>
+                {(dreps) => (
+                  <CombinedView
+                    of={dreps()}
+                    title={t("survey.combinedDrepTitle")}
+                    hint={t("survey.combinedDrepHint")}
+                    byPower
+                  />
+                )}
+              </Show>
               <Show when={surveyOnly()}>
                 {(own) => (
                   <CombinedView

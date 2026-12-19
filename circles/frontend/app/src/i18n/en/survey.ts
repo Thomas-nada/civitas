@@ -178,11 +178,17 @@ const survey = {
   combinedSurveyTitle: "CIP-179 survey responses combined",
   combinedSurveyHint:
     "Only the responses to this survey, averaged with one voice per response.",
+  combinedDrepTitle: "DRep-weighted average",
+  combinedDrepHint:
+    "Only the circles of active DReps, each counted by the ada delegated to it, so a larger DRep moves the average more. A DRep counts once: with the response they signed here, or else their latest circle on another site. The other sites say which authors are DReps; Civitas does not check it.",
+  combinedDrepVoices: "DReps counted",
+  combinedPower: "Voting power counted",
   combinedMean: "Average total",
   combinedMedian: "Median total",
   combinedVoices: "Circles counted",
   combinedSplit:
-    "Average amount per category, over the circles that use this survey's categories ({count}). A circle with categories of its own counts toward the totals only.",
+    "Average amount per category. Money a circle gives to a category of its own, or does not split, is shown as Other.",
+  combinedOther: "Other",
   circleLimits: "Each category takes {min} to {max} ada.",
   circleLimitsOutside:
     "Each category takes {min} to {max} ada. Outside that: {options}. The response cannot be submitted until these are changed.",
@@ -201,6 +207,47 @@ const survey = {
   tabSurvey: "Survey",
   tabCircles: "Circles",
   tabGuide: "Guide",
+  tabMethod: "How we count",
+  combinedHow: "How these figures are calculated",
+  methodTitle: "How the two circles are calculated",
+  methodWhy:
+    "Intersect has said it will revise the 2027 Net Change Limit from what the community and DReps publish, averaging the allocations weighted by DRep voting power. So the results page shows two circles: what everyone who published a circle asked for, and what DReps asked for when each counts by the ada delegated to it. Civitas is a community tool, not Intersect's: these figures are its own reading of public data, not Intersect's calculation.",
+  methodPost: "Intersect's post on how it will revise the limit",
+  methodAllTitle: "All circles combined",
+  methodAll1:
+    "Every circle with a total counts once: each response to the on-chain survey and each circle collected from the other sites. Intersect's own 520M circle is the proposal the others answer, so it is left out.",
+  methodAll2:
+    "The average total is the totals added up and divided by the number of circles. The median total is the middle one: half asked for more, half for less.",
+  methodAll3:
+    "Someone listed on several sites counts once for each site. The circle shows the average amount per category. Money a circle gives to a category of its own, or does not split, is drawn as Other, so the circle adds up to the average total.",
+  methodDrepTitle: "DRep-weighted average",
+  methodDrep1:
+    "Only active DReps count. Each counts by its voting power: the ada delegated to it, read from the chain through Koios.",
+  methodDrep2:
+    "A DRep counts once. If they answered the on-chain survey, that response is used, because it is signed with their DRep key. Otherwise their latest circle on another site is used.",
+  methodDrep3:
+    "The average total is each DRep's total multiplied by its voting power, added up, and divided by all the voting power counted. Each category's amount is averaged the same way, so the circle adds up to the average total.",
+  methodDrep4:
+    "The median total is the total at which half of the voting power counted has been passed.",
+  methodSourcesTitle: "Sources",
+  methodSourceSurveyName: "The on-chain survey",
+  methodSourceSurvey:
+    "responses recorded on Cardano, each signed with the respondent's DRep key.",
+  methodSourceCopied:
+    "circles its maintainer copies from posts on X, with the DRep each author is, where known.",
+  methodSourceForum:
+    "circles drawn on the site or copied from posts on X. It marks which DReps it has verified; Civitas counts the unverified ones too.",
+  methodSourcesFresh:
+    "The other sites are read again every ten minutes, and voting power as often. Intersect does not own or run any of these tools.",
+  methodNotesTitle: "Good to know",
+  methodNote4:
+    "Other tools can show different numbers from the same circles. Each one reads its own set of sites, decides for itself which authors are DReps and which of a DRep's circles to use, reads voting power at its own time, and may sort the money into different categories. Civitas counts the DReps that any of its sources names, so it usually counts more DReps than a single site does.",
+  methodNote1:
+    "Which authors are DReps is taken from the other sites as they publish it. Civitas does not check it. Only a response to the on-chain survey is proven to come from the DRep.",
+  methodNote2:
+    "A few large DReps carry most of the voting power counted, so one new circle from a large DRep can move the weighted average by tens of millions.",
+  methodNote3:
+    "The DReps counted hold a small part of all delegated voting power. Most DReps have not published a circle.",
   guideTitle: "How to respond",
   guideIntro:
     "This survey is for DReps. Pick the way that matches how you hold your DRep key.",
