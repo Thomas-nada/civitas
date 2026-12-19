@@ -240,6 +240,8 @@ const survey = {
   methodSourcesFresh:
     "The other sites are read again every ten minutes, and voting power as often. Intersect does not own or run any of these tools.",
   methodNotesTitle: "Good to know",
+  methodNote4:
+    "Other tools can show different numbers from the same circles. Each one reads its own set of sites, decides for itself which authors are DReps and which of a DRep's circles to use, reads voting power at its own time, and may sort the money into different categories. Civitas counts the DReps that any of its sources names, so it usually counts more DReps than a single site does.",
   methodNote1:
     "Which authors are DReps is taken from the other sites as they publish it. Civitas does not check it. Only a response to the on-chain survey is proven to come from the DRep.",
   methodNote2:

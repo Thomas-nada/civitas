@@ -226,6 +226,8 @@ const survey: Messages = {
   methodSourcesFresh:
     "Les autres sites sont relus toutes les dix minutes, et le pouvoir de vote aussi souvent. Intersect ne possède ni n'exploite aucun de ces outils.",
   methodNotesTitle: "Bon à savoir",
+  methodNote4:
+    "D'autres outils peuvent afficher des chiffres différents à partir des mêmes cercles. Chacun lit ses propres sites, décide lui-même quels auteurs sont des DReps et lequel des cercles d'un DRep retenir, lit le pouvoir de vote à son propre moment, et peut classer l'argent dans d'autres catégories. Civitas compte les DReps que l'une de ses sources désigne ; il en compte donc en général plus qu'un site seul.",
   methodNote1:
     "Les auteurs qui sont des DReps sont ceux que les autres sites indiquent. Civitas ne le vérifie pas. Seule une réponse au sondage sur la chaîne prouve qu'elle vient du DRep.",
   methodNote2:
