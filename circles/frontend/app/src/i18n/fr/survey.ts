@@ -192,6 +192,49 @@ const survey: Messages = {
   tabSurvey: "Sondage",
   tabCircles: "Cercles",
   tabGuide: "Guide",
+  tabMethod: "Notre calcul",
+  combinedHow: "Comment ces chiffres sont calculés",
+  methodTitle: "Comment les deux cercles sont calculés",
+  methodWhy:
+    "Intersect a annoncé qu'elle réviserait la limite de variation nette 2027 à partir des cercles publiés par la communauté, du sondage sur la chaîne et des justifications de vote des DReps, et qu'elle ferait la moyenne des répartitions pondérée par le pouvoir de vote des DReps. La page des résultats montre donc deux cercles : ce qu'ont demandé tous ceux qui ont publié un cercle, et ce qu'ont demandé les DReps lorsque chacun compte selon les ada qui lui sont délégués. Civitas est un outil communautaire, pas celui d'Intersect : ces chiffres sont sa propre lecture de données publiques, pas le calcul d'Intersect.",
+  methodPost: "La publication d'Intersect sur la révision de la limite",
+  methodAllTitle: "Tous les cercles réunis",
+  methodAll1:
+    "Chaque cercle qui a un total compte une fois : chaque réponse au sondage sur la chaîne et chaque cercle recueilli sur les autres sites. Le cercle de 520M d'Intersect est la proposition à laquelle les autres répondent ; il est donc laissé de côté.",
+  methodAll2:
+    "Le total moyen est la somme des totaux divisée par le nombre de cercles. Le total médian est celui du milieu : la moitié a demandé plus, la moitié moins.",
+  methodAll3:
+    "Une personne présente sur plusieurs sites compte une fois par site. Le cercle dessiné sous les chiffres est le montant moyen par catégorie, sur les cercles qui n'utilisent que les sept catégories de ce sondage.",
+  methodDrepTitle: "Moyenne pondérée des DReps",
+  methodDrep1:
+    "Seuls les DReps actifs comptent. Chacun compte selon son pouvoir de vote : les ada qui lui sont délégués, lus sur la chaîne via Koios.",
+  methodDrep2:
+    "Un DRep compte une fois. S'il a répondu au sondage sur la chaîne, c'est cette réponse qui est retenue, car elle est signée avec sa clé de DRep. Sinon, c'est son dernier cercle sur un autre site.",
+  methodDrep3:
+    "Le total moyen est le total de chaque DRep multiplié par son pouvoir de vote, le tout additionné puis divisé par l'ensemble du pouvoir de vote compté. Le montant de chaque catégorie est calculé de la même façon.",
+  methodDrep4:
+    "Le total médian est le total auquel la moitié du pouvoir de vote compté est dépassée.",
+  methodSourcesTitle: "Sources",
+  methodSourceSurveyName: "Le sondage sur la chaîne",
+  methodSourceSurvey:
+    "des réponses enregistrées sur Cardano, chacune signée avec la clé de DRep du répondant.",
+  methodSourceCopied:
+    "des cercles que son responsable recopie de publications sur X, avec le DRep de chaque auteur lorsqu'il est connu.",
+  methodSourceForum:
+    "des cercles dessinés sur le site ou recopiés de publications sur X. Le site indique les DReps qu'il a vérifiés ; Civitas compte aussi les non vérifiés.",
+  methodSourcesFresh:
+    "Les autres sites sont relus toutes les dix minutes, et le pouvoir de vote aussi souvent. Intersect ne possède ni n'exploite aucun de ces outils.",
+  methodNotesTitle: "Bon à savoir",
+  methodNote1:
+    "Les auteurs qui sont des DReps sont ceux que les autres sites indiquent. Civitas ne le vérifie pas. Seule une réponse au sondage sur la chaîne prouve qu'elle vient du DRep.",
+  methodNote2:
+    "Quelques grands DReps détiennent l'essentiel du pouvoir de vote compté : un nouveau cercle d'un grand DRep peut déplacer la moyenne pondérée de dizaines de millions.",
+  methodNote3:
+    "Les DReps comptés détiennent une petite part de tout le pouvoir de vote délégué. La plupart des DReps n'ont pas publié de cercle.",
+  methodNote4:
+    "Un DRep qui n'a donné un chiffre que dans une justification de vote, sans cercle, n'est pas compté ici.",
+  methodNote5:
+    "Sous chaque total moyen, le cercle peut donner une somme différente. Le total moyen porte sur tous les cercles comptés ; le cercle porte sur ceux qui répartissent leur total entre les seules catégories de ce sondage.",
   guideTitle: "Comment répondre",
   guideIntro:
     "Ce sondage s'adresse aux DReps. Choisissez la façon qui correspond à la manière dont vous détenez votre clé DRep.",

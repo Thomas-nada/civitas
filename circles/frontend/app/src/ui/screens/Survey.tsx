@@ -29,6 +29,7 @@ import { SurveyUnavailableError } from "cardano-tessera-client";
 import { focusSurvey } from "~/brand";
 import { hasTracks } from "~/domain/circle";
 import { Guide } from "~/ui/circles/Guide";
+import { Method } from "~/ui/circles/Method";
 import { SurveyTabs, useSurveyTab } from "~/ui/circles/Tabs";
 import { useApp } from "~/state";
 import { computeAlignment } from "~/domain/anchorLink";
@@ -291,6 +292,9 @@ export const Survey: Component = () => {
             <Show when={tab() === "guide"}>
               <Guide />
             </Show>
+            <Show when={tab() === "method"}>
+              <Method />
+            </Show>
 
             {/* Cancelling proves the owner credential with a signature, so a
                 script owner this wallet controls can be matched but never
@@ -337,7 +341,7 @@ export const Survey: Component = () => {
             {/* Results render from the survey's own bundle; until it lands (or
                 if it fails) show the same loading/error affordance as the page
                 shell, never a tally that silently reads as "0 responses". */}
-            <Show when={tab() !== "guide"}>
+            <Show when={tab() !== "guide" && tab() !== "method"}>
               <Show
                 when={!bundleLoading() && !bundle.error}
                 fallback={

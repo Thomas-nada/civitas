@@ -261,6 +261,16 @@ export const CircleGallery: ParentComponent<{
         {(all) => (
           <>
             <h2 class={css.sectionTitle}>{t("survey.combinedHeading")}</h2>
+            <Show when={props.tab}>
+              <p class={css.hint}>
+                <A
+                  href={`/survey/${encodeURIComponent(props.keyStr)}?tab=method`}
+                  class={kit.link}
+                >
+                  {t("survey.combinedHow")}
+                </A>
+              </p>
+            </Show>
             <div class={css.combinedPair}>
               <CombinedView
                 of={all()}
